@@ -1,0 +1,14 @@
+[
+  {
+    "RelativePath": "Hollow Knight Silksong.exe",
+    "SHA256": "8CCDA7D9009D457F8F62FBE77A7853B82D8F2EA499C0AE84218EBF8ECAA69F8D"
+  },
+  {
+    "RelativePath": "UnityPlayer.dll",
+    "SHA256": "8F2D601F8D3C7F4D29D80BA786C0BE873102BB7E6041EB03964A90B99724D90B"
+  },
+  {
+    "RelativePath": "Hollow Knight Silksong_Data\\Managed\\Assembly-CSharp.dll",
+    "SHA256": "38B721584AC2B205BF0771A55DEF07F93C1E6270E1CC2927EAB078DE803A2139"
+  }
+]

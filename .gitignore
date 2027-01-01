@@ -1,0 +1,13 @@
+.refs/
+**/bin/
+**/obj/
+payload/
+Backups/
+.unpack-*/
+*.log
+*.bak
+*.pdb
+*.user
+*.suo
+LoomCoopTestData/
+*.zip

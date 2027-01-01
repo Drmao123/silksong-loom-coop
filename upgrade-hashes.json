@@ -1,0 +1,10 @@
+[
+  {
+    "RelativePath": "BepInEx\\plugins\\LoomCoop\\LoomCoop.Experimental.dll",
+    "OldHash": "E737E3C54A0425A2E7379902862154315CF4EC1416D556B7D1F1D6E8338481DD"
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\LoomCoop\\LoomCoop.Core.dll",
+    "OldHash": "358244C0EB9246D2D297D525C79DE2980F727B404AB802B6EEF858BFD8890B7D"
+  }
+]

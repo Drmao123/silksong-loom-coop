@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <SilksongRefDir Condition="'$(SilksongRefDir)' == ''">$(MSBuildThisFileDirectory).refs</SilksongRefDir>
+  </PropertyGroup>
+</Project>
