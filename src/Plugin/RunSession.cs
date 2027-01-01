@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using LoomCoop.Core;
@@ -14,7 +15,10 @@ public sealed partial class Bridge
     {
         public string Id = "", Pantheon = "";
         public string[] Bosses = Array.Empty<string>();
-        public ulong[] Players = Array.Empty<ulong>();
+        // Players is the original party and identifies the run. Active is who
+        // is still in it; the difference may rejoin at a later fight stage.
+        public ulong[] Players = Array.Empty<ulong>(), Active = Array.Empty<ulong>();
+        public readonly Dictionary<ulong, int> RejoinFailures = new();
         public int Bindings;
         public float HealthScale;
         public object Definition = null!;
@@ -97,58 +101,65 @@ public sealed partial class Bridge
         catch (ArgumentException) { status = "房间 Boss 血量加成无效，应为 0～2000%"; return; }
         string id = Guid.NewGuid().ToString("N");
         coopRun = new CoopRunSession { Id = id, Pantheon = (string)Value(definition, "Id")!, Definition = definition,
-            Bosses = bosses.Select(b => (string)Value(b, "Id")!).ToArray(), Players = players, Bindings = bindings, HealthScale = scale,
+            Bosses = bosses.Select(b => (string)Value(b, "Id")!).ToArray(), Players = players, Active = players, Bindings = bindings, HealthScale = scale,
             Barrier = new RunBarrier(id, players, bosses.Length) };
         PrepareRunRound(0, "Lobby", false);
     }
     private JObject RunDescriptor()
     {
         var run = coopRun!;
-        return new JObject { ["id"] = run.Id, ["pantheon"] = run.Pantheon, ["bosses"] = JArray.FromObject(run.Bosses) };
+        return new JObject { ["id"] = run.Id, ["pantheon"] = run.Pantheon, ["bosses"] = JArray.FromObject(run.Bosses),
+            ["players"] = JArray.FromObject(run.Players) };
     }
-    private bool AcceptRunDescriptor(JObject p, ulong[] players)
+    private bool AcceptRunDescriptor(JObject p, ulong[] players, string origin, bool rejoin)
     {
-        if (p["run"] is not JObject info) return coopRun == null;
+        if (p["run"] is not JObject info) return coopRun == null && !rejoin;
         string id = info.Value<string>("id") ?? "", pantheon = info.Value<string>("pantheon") ?? "";
-        if (!Guid.TryParseExact(id, "N", out _) || info["bosses"] is not JArray list || list.Count < 1 || list.Count > 128) return false;
+        if (!Guid.TryParseExact(id, "N", out _) || info["bosses"] is not JArray list || list.Count < 1 || list.Count > 128
+            || info["players"] is not JArray party || party.Count > PartyHealth.MaxPlayers
+            || p["rejoin"] is not JArray returning || returning.Count > PartyHealth.MaxPlayers) return false;
         var definition = Call("Godhome.PantheonCatalog", "Find", pantheon);
         if (definition == null) return false;
         string[] expected = ((IEnumerable)Value(definition, "Bosses")!).Cast<object>().Select(b => (string)Value(b, "Id")!).ToArray();
         string[] incoming = list.ToObject<string[]>()!;
-        int index = p.Value<int>("runIndex"); string origin = p.Value<string>("origin") ?? "";
-        if (!expected.SequenceEqual(incoming) || index < 0 || index >= expected.Length || p.Value<string>("boss") != expected[index]) return false;
+        ulong[] original = party.ToObject<ulong[]>()!;
+        int index = p.Value<int>("runIndex");
+        if (!expected.SequenceEqual(incoming) || index < 0 || index >= expected.Length || p.Value<string>("boss") != expected[index]
+            || !RunRejoin.ValidStage(original, players, returning.ToObject<ulong[]>()!, sessionHost, index, p.Value<bool>("runRest"))) return false;
         if (coopRun == null)
         {
-            if (origin != "Lobby" || index != 0 || p.Value<bool>("runRest")) return false;
+            if (origin != "Lobby" || rejoin != index > 0 || p.Value<bool>("runRest")) return false;
             coopRun = new CoopRunSession { Id = id, Pantheon = pantheon, Bosses = expected, Definition = definition,
-                Players = players, Bindings = p.Value<int>("bindings"), HealthScale = p.Value<float>("healthScale") };
+                Players = original, Bindings = p.Value<int>("bindings"), HealthScale = p.Value<float>("healthScale") };
         }
-        else if (coopRun.Id != id || coopRun.Pantheon != pantheon || !coopRun.Players.SequenceEqual(players)
+        else if (rejoin || coopRun.Id != id || coopRun.Pantheon != pantheon || !coopRun.Players.SequenceEqual(original)
             || coopRun.Bindings != p.Value<int>("bindings")) return false;
         if (origin == "Won" && (NativeRun == null || Convert.ToInt32(Value(NativeRun, "Index")) + 1 != index)) return false;
         if (origin == "Rest" && (NativeRun == null || Convert.ToInt32(Value(NativeRun, "Index")) != index || p.Value<bool>("runRest"))) return false;
         if (origin != State) return false;
-        coopRun.HealthScale = p.Value<float>("healthScale");
+        coopRun.HealthScale = p.Value<float>("healthScale"); coopRun.Active = players;
         return true;
     }
     private void PrepareRunRound(int index, string origin, bool rest)
     {
         var run = coopRun!;
-        // The stage roster stays fixed, but a host setting saved during the
-        // preceding fight/rest is snapshotted at the next loading barrier.
-        run.HealthScale = RoomBossScale(run.Players.Length);
+        ulong[] returning = ReadmitPlayers(index, rest);
+        // The roster is fixed for one stage. Party size and a host setting saved
+        // during the preceding fight/rest are snapshotted at its loading barrier.
+        run.HealthScale = RoomBossScale(run.Active.Length);
         NormalizeRunCocoon();
         ResetRound(true);
-        roster = run.Players.ToArray(); challenge = new Challenge(roster, roster.Length);
+        roster = run.Active.ToArray(); challenge = new Challenge(roster, roster.Length); rejoining.UnionWith(returning);
         foreach (ulong player in roster.Where(p => p != Me)) if (peers.TryGetValue(player, out var peer)) roundSessions[player] = peer.Token;
         attempt = challenge.Prepare(); mode = Phase.Preparing;
         var boss = Call("Godhome.BossCatalog", "Find", run.Bosses[index])!;
         arenaScene = rest ? (string)Prop("Godhome.PantheonCatalog", "RestScene")! : (string)Value(boss, "EntryScene")!;
         command = new JObject { ["kind"] = "prepare", ["boss"] = run.Bosses[index], ["tier"] = 0, ["statue"] = null,
             ["scene"] = arenaScene, ["signature"] = Signature, ["players"] = JArray.FromObject(roster), ["bindings"] = run.Bindings,
-            ["healthScale"] = run.HealthScale, ["healthBonus"] = RoomBossBonus, ["origin"] = origin, ["run"] = RunDescriptor(), ["runIndex"] = index, ["runRest"] = rest };
+            ["healthScale"] = run.HealthScale, ["healthBonus"] = RoomBossBonus, ["origin"] = origin, ["run"] = RunDescriptor(), ["runIndex"] = index, ["runRest"] = rest,
+            ["rejoin"] = JArray.FromObject(returning) };
         run.ContinueRequested = run.RestReady = false; run.NextWonAck = 0; run.WonUntil = run.EarliestAdvance = 0;
-        deadline = Time.unscaledTime + 90; Send(command);
+        deadline = Time.unscaledTime + 90; rejoinDeadline = Time.unscaledTime + 20; Send(command);
         status = rest ? "等待队友进入休息点" : "连战：等待全员进入第" + (index + 1) + "场";
         if (challenge.Ready(Me, attempt)) StartLoading();
         if (localHarness) foreach (ulong player in roster.Where(p => p != Me)) if (challenge.Ready(player, attempt)) StartLoading();
@@ -158,7 +169,12 @@ public sealed partial class Bridge
         var run = coopRun!; string origin = command!.Value<string>("origin")!;
         Applying(() =>
         {
-            if (origin == "Lobby") RunCall("StartPantheon", run.Definition, Enum.ToObject(T("Godhome.Binding"), run.Bindings), null, false);
+            if (origin == "Lobby")
+            {
+                resumeStage = RunIndex; // zero for a normal start; see ResumeRunStage
+                try { RunCall("StartPantheon", run.Definition, Enum.ToObject(T("Godhome.Binding"), run.Bindings), null, false); }
+                finally { resumeStage = 0; }
+            }
             else if (origin == "Won") RunCall("ContinueRun", (object?)null);
             else if (origin == "Rest") RunCall("LeaveRest", (object?)null);
         });

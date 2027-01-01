@@ -6,8 +6,8 @@ namespace LoomCoop.Core;
 
 public enum Phase { Lobby, Preparing, Loading, Fighting, Returning, Fault, Rest }
 
-// Host-side barrier. A membership change aborts the attempt instead of silently
-// reducing the quorum. No gameplay or storage APIs are called by this class.
+// Host-side barrier. The quorum never shrinks by itself: the host must name each
+// departed player through Drop, or abort. No gameplay or storage APIs are called here.
 public sealed class Challenge
 {
     private readonly HashSet<ulong> members;
@@ -18,6 +18,9 @@ public sealed class Challenge
     public Phase Phase { get; private set; } = Phase.Lobby;
     public bool Victory { get; private set; }
     public ulong[] Members => members.ToArray();
+    // Players the current ready/load barrier is still waiting for.
+    public ulong[] Missing => Phase == Phase.Preparing ? members.Except(ready).ToArray()
+        : Phase == Phase.Loading ? members.Except(loaded).ToArray() : Array.Empty<ulong>();
     public Challenge(IEnumerable<ulong> players, int expectedPlayers = 3)
     {
         var roster = players.ToArray();
@@ -48,6 +51,18 @@ public sealed class Challenge
         if (!members.SetEquals(loaded)) return false;
         Phase = Phase.Fighting;
         return true;
+    }
+    // Returns true when the remaining players had already satisfied the current
+    // barrier, so this removal is what advanced the phase.
+    public bool Drop(IEnumerable<ulong> departed)
+    {
+        var gone = new HashSet<ulong>(departed);
+        if (!members.Overlaps(gone)) return false;
+        if (members.IsSubsetOf(gone)) throw new InvalidOperationException("The host cannot be dropped with its last participant");
+        members.ExceptWith(gone); ready.ExceptWith(gone); loaded.ExceptWith(gone); returned.ExceptWith(gone);
+        if (Phase == Phase.Preparing && members.SetEquals(ready)) { Phase = Phase.Loading; return true; }
+        if (Phase == Phase.Loading && members.SetEquals(loaded)) { Phase = Phase.Fighting; return true; }
+        return false;
     }
     public bool Finish(string attempt, bool victory)
     {

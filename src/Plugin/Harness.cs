@@ -56,6 +56,7 @@ public sealed partial class Bridge
         if (Active && coopRun != null)
         {
             GUILayout.Label("连战 " + coopRun.Pantheon + " · 第" + (RunIndex + 1) + "/" + coopRun.Bosses.Length + "场 · 连战记录版本 " + runRecordStore?.Data.Revision);
+            if (coopRun.Players.Length > coopRun.Active.Length) GUILayout.Label("掉线 " + (coopRun.Players.Length - coopRun.Active.Length) + " 人，重新连上后在下一场自动归队");
             if (mode == Phase.Rest && State == "Rest" && !coopRun.RestReady && GUILayout.Button("休息完成，准备继续")) RequestRestReady();
             if (mode == Phase.Rest && coopRun.RestReady) GUILayout.Label("已准备，等待全员继续");
         }

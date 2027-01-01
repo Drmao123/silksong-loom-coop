@@ -143,6 +143,7 @@ public sealed partial class Bridge : BaseUnityPlugin
             PatchRuns();
             PatchCocoonChat();
             PatchLostLace();
+            Patch("Godhome.ModeController", "BeginBoss", nameof(ResumeRunStage));
             PatchGodhomeCompat();
             Patch("SilksongMultiplayer.MultiplayerMenu", "Build", null, nameof(AddSanctumWorldButton));
             _ = Member(T("SilksongMultiplayer.MultiplayerMenu"), "worldButtons");
