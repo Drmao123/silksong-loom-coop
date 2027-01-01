@@ -19,17 +19,25 @@ $upgrade=$false
 if(Test-Path -LiteralPath $stateFile){
  NoLinks $stateFile
  $state=Get-Content -LiteralPath $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json
- if($state.Version -notin @('0.3.9.1','0.3.9.2') -or $state.GameDir -ne $game -or $state.Status -ne 'Installed'){throw 'Different/invalid bundle state. Keep the current installation and ask for a compatible upgrade.'}
+ if($state.Version -notin @($UpgradeVersions+$BundleVersion) -or $state.GameDir -ne $game -or $state.Status -ne 'Installed'){throw 'Different/invalid bundle state. Keep the current installation and ask for a compatible upgrade.'}
  VerifyFiles $game $state.InstalledFiles
- $upgrade=$state.Version -eq '0.3.9.1'
+ $upgrade=$state.Version -in $UpgradeVersions
  $upgradeRows=Get-Content -LiteralPath (Join-Path $package 'upgrade-hashes.json') -Raw -Encoding UTF8 | ConvertFrom-Json
- if(@($upgradeRows).Count -ne 2 -or @($upgradeRows.RelativePath | Select-Object -Unique).Count -ne 2){throw 'Invalid upgrade file list'}
+ if(@($upgradeRows).Count -lt 1 -or @($upgradeRows.RelativePath | Select-Object -Unique).Count -ne @($upgradeRows).Count){throw 'Invalid upgrade file list'}
  $expected=@($payload | Where-Object RelativePath -notlike 'payload\BepInEx\config\*')
  foreach($row in $expected){
-  $old=@($state.InstalledFiles | Where-Object RelativePath -eq $row.RelativePath.Substring(8))
-  $from=@($upgradeRows | Where-Object RelativePath -eq $row.RelativePath.Substring(8))
+  $relative=$row.RelativePath.Substring(8)
+  $old=@($state.InstalledFiles | Where-Object RelativePath -eq $relative)
+  $from=@($upgradeRows | Where-Object RelativePath -eq $relative)
   $hash=$row.SHA256
-  if($upgrade -and $from.Count -eq 1){$hash=$from[0].OldHash}
+  if($upgrade -and $from.Count -eq 1){
+   if(!$from[0].OldHash){
+    # New in this bundle: it must not replace a file that the old one did not install.
+    if($old.Count -ne 0 -or (Test-Path -LiteralPath (SafePath $game $relative))){throw ('Unexpected existing file: '+$relative+'. Keep the current files and request a compatible upgrade.')}
+    continue
+   }
+   $hash=$from[0].OldHash.($state.Version)
+  }
   if($old.Count -ne 1 -or $old[0].SHA256 -ne $hash){throw 'Installed bundle revision differs. Keep the current files and request a compatible upgrade.'}
  }
 }
@@ -38,7 +46,7 @@ $support=@('Verify-TestCopy.ps1','installed-sha256.json','game-version.json','Lo
 $conflicts=@('BepInEx','MelonLoader','Mods','Plugins','UserData','UserLibs','version.dll','dobby.dll','winhttp.dll','doorstop_config.ini','.doorstop_version','LoomCoop-test-profile.txt','steam_appid.txt')+$support
 foreach($unknown in @('dxgi.dll','dinput8.dll','winmm.dll')){if(Test-Path -LiteralPath (Join-Path $game $unknown)){throw ('Other proxy loader detected: '+$unknown+'. Keep it and resolve compatibility first.')}}
 foreach($name in $conflicts){NoLinks (SafePath $game $name) -Recurse}
-if(!$PSCmdlet.ShouldProcess($game,'Back up saves into this mod package, install or upgrade bundled LoomCoop 0.3.9.2 while preserving existing worlds')){return}
+if(!$PSCmdlet.ShouldProcess($game,('Back up saves into this mod package, install or upgrade bundled LoomCoop '+$BundleVersion+' while preserving existing worlds'))){return}
 $backup=Join-Path $package ('Backups\'+(Get-Date -Format 'yyyyMMdd-HHmmss-fff')+'-'+[Guid]::NewGuid().ToString('N').Substring(0,8))
 NoLinks (Split-Path -Parent $backup)
 New-Item -ItemType Directory -Path $backup | Out-Null
@@ -46,13 +54,13 @@ BackupSaves $backup $game
 if($state){
  if($upgrade){Upgrade-InstalledBundle $game $package $backup $state $payload}
  Import-LegacyMultiplayer $backup $game
- Write-Host ('Installed and verified 0.3.9.2. Migration checked. New save backup: '+$backup); return
+ Write-Host ('Installed and verified '+$BundleVersion+'. Migration checked. New save backup: '+$backup); return
 }
 $original=Join-Path $backup 'original-files'
 New-Item -ItemType Directory -Path $original | Out-Null
 $existing=@($conflicts | Select-Object -Unique | Where-Object {Test-Path -LiteralPath (Join-Path $game $_)})
 $installed=@($payload | Where-Object RelativePath -notlike 'payload\BepInEx\config\*' | ForEach-Object{[pscustomobject]@{RelativePath=$_.RelativePath.Substring(8);SHA256=$_.SHA256}})
-$journal=[pscustomobject]@{Version='0.3.9.2';GameDir=$game;BackupDir=$backup;OriginalNames=$existing;PayloadNames=@($tops+$support | Select-Object -Unique);Status='Preparing';InstalledFiles=$installed}
+$journal=[pscustomobject]@{Version=$BundleVersion;GameDir=$game;BackupDir=$backup;OriginalNames=$existing;PayloadNames=@($tops+$support | Select-Object -Unique);Status='Preparing';InstalledFiles=$installed}
 JsonFile $journal (Join-Path $backup 'transaction.json')
 $moved=@(); $touched=@()
 try {
@@ -64,9 +72,9 @@ try {
  Import-LegacyMultiplayer $backup $game
  $journal.Status='Installed';$touched+='LoomCoop-Steam-install.json';JsonFile $journal $stateFile
  JsonFile $journal (Join-Path $backup 'transaction.json')
- Write-Host ('INSTALLED 0.3.9.2: '+$game)
+ Write-Host ('INSTALLED '+$BundleVersion+': '+$game)
  Write-Host ('SAVE + MOD BACKUP: '+$backup)
- Write-Host 'Start the game normally from Steam. All players must use 0.3.9.2.'
+ Write-Host ('Start the game normally from Steam. All players must use '+$BundleVersion+'.')
 }catch{
  $failure=$_
  $failed=Join-Path $backup 'failed-install'
