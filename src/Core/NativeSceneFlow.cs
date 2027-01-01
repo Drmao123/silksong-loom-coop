@@ -14,12 +14,18 @@ public static class NativeSceneFlow
         : boss == "great_conchflies" ? conchKeys
         : Array.Empty<string>();
     public static bool Actor(string key) => key == "Driller A::Control" || key == "Driller B::Control";
-    public static bool Terminal(string boss, string state) => boss == "bell_eater" && state == "Wait For Both Left"
+    public static bool Terminal(string boss, string state) => boss == "bell_eater" && state == "Death Pause"
         || boss == "great_conchflies" && state == "Kill Final Driller";
+    // The lethal hit enters this state first. Head and butt still finish their
+    // attack and leave before the native controller reaches Death Pause.
+    public static bool BellLethal(string state) => state == "Wait For Both Left";
+    // Host-only: a client waits for the victory receipt instead of replaying these.
+    public static bool Fenced(string boss, string state) => Terminal(boss, state) || boss == "bell_eater" && BellLethal(state);
     public static bool BellAfterIntro(string state) => state == "Intro Roar End" || state == "Start Pause" || state == "Battle Start"
-        || state == "P1" || state == "P2" || state == "Set P3" || state == "Can Die" || state == "Wait For Both Left";
-    public static bool BellTerminal(string master, string headDeath, string buttDeath) => master == "Wait For Both Left"
-        && (headDeath == "Death Hit V2" || headDeath == "Dying" || buttDeath == "Death Hit V2" || buttDeath == "Dying");
+        || state == "P1" || state == "P2" || state == "Set P3" || state == "Can Die" || BellLethal(state) || state == "Death Pause";
+    public static bool BellKillHit(string headDeath, string buttDeath) =>
+        headDeath == "Death Hit V2" || headDeath == "Dying" || buttDeath == "Death Hit V2" || buttDeath == "Dying";
+    public static bool BellTerminal(string master, bool killHitSeen) => master == "Death Pause" && killHitSeen;
     public static bool ConchTerminal(string master, bool bothSeen, int aHp, int bHp) => master == "Kill Final Driller" && bothSeen && (long)aHp + bHp <= 0;
 }
 

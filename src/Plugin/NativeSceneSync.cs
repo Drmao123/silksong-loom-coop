@@ -22,7 +22,7 @@ public sealed partial class Bridge
     private Fsm? nativeSceneApplying;
     private string nativeSceneEntry = "";
     private bool nativeSceneEntryPending;
-    private bool nativeTerminalVerified;
+    private bool nativeTerminalVerified, bellKillHit;
     private bool NativeSceneRound => Round && NativeSceneFlow.Keys(GeometryBoss).Length > 0;
 
     private bool FindNativeScene()
@@ -64,7 +64,9 @@ public sealed partial class Bridge
         if (wonAnnounced && State == "Won") return RejectLocalTransition(fsm);
         if (Authority)
         {
-            if (next != null && NativeSceneFlow.Terminal(GeometryBoss, next.Name))
+            // Fenced also covers the lethal hit before Bell Eater's terminal:
+            // the endpoint that took it may have moved on by the time both left.
+            if (next != null && NativeSceneFlow.Fenced(GeometryBoss, next.Name))
                 nativeTerminalVerified = VerifySpecialTerminal(next.Name);
             if (next != null) PublishNativeScene(nativeSceneKeys[fsm], fsm, next.Name, true);
             return true;
@@ -115,7 +117,7 @@ public sealed partial class Bridge
         if (!nativeSceneWindow.Accept(GeometryBoss, key, packet.Value<uint>("seq"), sender, sessionHost)) return;
         // Victory is a separate authoritative receipt. Never execute a client
         // GetEventSender/InstaDeath/story transition from a synthetic KILL HIT.
-        if (NativeSceneFlow.Terminal(GeometryBoss, state)) { EndBellIntroRoar(); return; }
+        if (NativeSceneFlow.Fenced(GeometryBoss, state)) { EndBellIntroRoar(); return; }
         if (!packet.Value<bool>("transition") && machine.ActiveStateName == state) return;
         if (GeometryBoss == "bell_eater" && NativeSceneFlow.BellAfterIntro(state)) EndBellIntroRoar();
         if (NativeSceneFlow.Actor(key))
@@ -164,7 +166,7 @@ public sealed partial class Bridge
         if (!Authority) EndBellIntroRoar();
         nativeSceneMachines.Clear(); nativeSceneKeys.Clear(); nativeSceneDeferred.Clear(); nativeSceneWindow.Clear();
         nativeSceneSequence = 0; nextNativeSceneScan = nextNativeSceneFrame = 0;
-        nativeTerminalVerified = false;
+        nativeTerminalVerified = bellKillHit = nativeExtraction = false;
         nativeSceneApplying = null; nativeSceneEntry = ""; nativeSceneEntryPending = false;
     }
 }

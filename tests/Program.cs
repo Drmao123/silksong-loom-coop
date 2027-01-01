@@ -535,11 +535,12 @@ Check(sceneWindow.Accept("great_conchflies", "::Boss AI", 1, 1, 1)
 Check(!sceneWindow.Accept("great_conchflies", "Driller Solo::Control", 1, 1, 1), "normal-world solo conch encounter cannot be commandeered");
 sceneWindow.Clear();
 Check(sceneWindow.Accept("bell_eater", "Centipede Control::Control", 1, 1, 1), "new attempt resets only its own master receive history");
-Check(!NativeSceneFlow.BellTerminal("Can Die", "Can Die", "Alive"), "Bell final-phase eligibility is not a kill receipt");
-Check(!NativeSceneFlow.BellTerminal("P1", "Death Hit V2", "Alive"), "stale endpoint death state alone cannot win a new Bell phase");
-Check(!NativeSceneFlow.BellTerminal("Wait For Both Left", "Alive", "Can Die"), "Bell end marker also requires an actual native lethal-hit sequence");
-Check(NativeSceneFlow.BellTerminal("Wait For Both Left", "Death Hit V2", "Can Die"), "Bell's real special-death event completes without Needolin/story interaction");
-Check(NativeSceneFlow.BellTerminal("Wait For Both Left", "Alive", "Dying"), "Bell native terminal accepts either endpoint as the real final-hit source");
+Check(!NativeSceneFlow.BellKillHit("Can Die", "Alive"), "Bell final-phase eligibility is not a kill receipt");
+Check(NativeSceneFlow.BellKillHit("Death Hit V2", "Can Die") && NativeSceneFlow.BellKillHit("Alive", "Dying"), "Bell lethal hit is recognized on either endpoint");
+Check(!NativeSceneFlow.BellTerminal("P1", true), "stale endpoint death state alone cannot win a new Bell phase");
+Check(!NativeSceneFlow.BellTerminal("Wait For Both Left", true), "Bell is not won while its head or butt is still finishing an attack");
+Check(!NativeSceneFlow.BellTerminal("Death Pause", false), "Bell end marker also requires an actual native lethal-hit sequence");
+Check(NativeSceneFlow.BellTerminal("Death Pause", true), "Bell's real special-death event completes without Needolin/story interaction");
 Check(!NativeSceneFlow.ConchTerminal("Battle Start", true, -100, -100), "conch HP depletion without final native KILL HIT cannot clear a stage");
 Check(!NativeSceneFlow.ConchTerminal("Kill Final Driller", false, 0, 0), "missing conch partner is never treated as a dead partner");
 Check(!NativeSceneFlow.ConchTerminal("Kill Final Driller", true, -100, 101), "remaining shared conch HP blocks premature victory");
@@ -548,8 +549,16 @@ Check(NativeSceneFlow.ConchTerminal("Kill Final Driller", true, 100, -101), "con
 Check(NativeSceneFlow.ConchTerminal("Kill Final Driller", true, -1, 1)
     && !NativeSceneFlow.ConchTerminal("Kill Final Driller", true, 0, 1), "actual one-HP forwarding proxy follows the native combined-HP boundary");
 Check(!NativeSceneFlow.ConchTerminal("Kill Final Driller", true, int.MaxValue, int.MaxValue), "overflowing malformed positive shared HP cannot wrap into a victory");
-Check(NativeSceneFlow.Terminal("bell_eater", "Wait For Both Left")
-    && !NativeSceneFlow.Terminal("bell_eater", "Can Die"), "Bell story cutscene is fenced only after the registered victory boundary");
+Check(NativeSceneFlow.Terminal("bell_eater", "Death Pause") && !NativeSceneFlow.Terminal("bell_eater", "Wait For Both Left")
+    && !NativeSceneFlow.Terminal("bell_eater", "Can Die"), "Bell victory boundary follows the end state registered by Godhome 0.28.4");
+Check(NativeSceneFlow.Fenced("bell_eater", "Wait For Both Left") && NativeSceneFlow.Fenced("bell_eater", "Death Pause")
+    && !NativeSceneFlow.Fenced("bell_eater", "Can Die"), "a client never replays Bell's lethal or terminal states from host frames");
+Check(NativeSceneFlow.Fenced("great_conchflies", "Kill Final Driller") && !NativeSceneFlow.Fenced("great_conchflies", "Wait For Both Left"),
+    "Bell-only fencing does not leak into the conch controller");
+Check(NativeBossFlow.ExtractionKill("plasmified_zango", "Blue Assistant", "Control", "Extract Kill"), "fourth extraction is a real kill despite positive HP");
+Check(!NativeBossFlow.ExtractionKill("plasmified_zango", "Blue Assistant", "Control", "Extract")
+    && !NativeBossFlow.ExtractionKill("plasmified_zango", "Blue Assistant", "Dialogue", "Extract Kill")
+    && !NativeBossFlow.ExtractionKill("moss_mother", "Blue Assistant", "Control", "Extract Kill"), "earlier extractions and other actors are not a kill");
 Check(NativeSceneFlow.Terminal("great_conchflies", "Kill Final Driller")
     && !NativeSceneFlow.Terminal("great_conchflies", "Battle Start"), "conch first-entry and final-death boundaries cannot be confused");
 Check(BossCompatibility.GeometryPath("grand_mother_silk", "Silk Boss")
@@ -648,14 +657,6 @@ foreach (int count in new[] { 4, 8, 16, 32, 64, 200 })
         && new WorldRecordStore(recordDir, groupWorld).Data.Receipts[attemptId].Players.Length == count,
         count + "p clear record persists with full roster");
 }
-Check(SoloDeathReturn.Eligible(true, 1, true, "moss_mother", false, false), "solo statue death chooses a standing return marker");
-foreach (int count in new[] { 2, 3, 4, 200 })
-    Check(!SoloDeathReturn.Eligible(true, count, true, "moss_mother", false, false), count + "p death keeps the existing multiplayer return path");
-Check(!SoloDeathReturn.Eligible(false, 1, true, "moss_mother", false, false), "ordinary single-player saves outside co-op mode retain native respawn");
-Check(!SoloDeathReturn.Eligible(true, 1, false, "moss_mother", false, false), "death in lobby does not target a stale boss statue");
-Check(!SoloDeathReturn.Eligible(true, 1, true, null, false, false), "catalog encounters without a return statue retain the safe native spawn");
-Check(!SoloDeathReturn.Eligible(true, 1, true, "door:p1", true, false), "gauntlet failure retains its native door/run handling");
-Check(!SoloDeathReturn.Eligible(true, 1, true, "moss_mother", false, true), "alternate HK1 lobby death path is untouched");
 Check(RoomRoster.ForSession(Array.Empty<ulong>(), 1, true, false, 0).SequenceEqual(new ulong[] { 1 }), "owned world without a network room includes its single real player");
 Check(RoomRoster.ForSession(Array.Empty<ulong>(), 1, true, true, 2).Length == 0, "empty joined room remains blocked rather than silently becoming solo");
 Check(RoomRoster.ForSession(Array.Empty<ulong>(), 1, true, false, 2).Length == 0, "stale nonzero lobby is not interpreted as offline solo");

@@ -44,7 +44,6 @@ public sealed partial class Bridge
         hitVisualSequence = 0; hitVisuals.Clear(); damageSender = 0;
         roundSessions.Clear(); nextHello = 0;
         ClearLostLace();
-        ClearSoloDeathReturn();
         scaledHealth.Clear(); phaseHealthScales.Clear();
         lobbyRecoveryPending = false;
         arenaScenes.Clear();
@@ -252,7 +251,7 @@ public sealed partial class Bridge
         if (!Self.Active || Self.applying) return true;
         if (!Self.Authority || Self.mode != Phase.Fighting || Self.wonAnnounced) return false;
         if (!Self.localHarness && !(Self.EffigyRound ? Self.EffigyEndEvidence()
-            : Self.NativeSceneRound ? Self.SpecialNativeEndEvidence() : Self.AllBossesDead() || Self.DancerEndEvidence()))
+            : Self.NativeSceneRound ? Self.SpecialNativeEndEvidence() : Self.AllBossesDead() || Self.DancerEndEvidence() || Self.nativeExtraction))
         { Self.status = "等待 Boss 死亡状态确认"; return false; }
         return true;
     }

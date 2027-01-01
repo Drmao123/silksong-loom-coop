@@ -96,6 +96,7 @@ public sealed partial class Bridge
     {
         if (ReferenceEquals(__instance, Self.transitionProbe)) return Self.ProbeTransition(__instance);
         if (ReferenceEquals(__instance, Self.nativeSceneProbe)) return Self.AllowNativeSceneEntry((Fsm)__instance, __0 as FsmState);
+        if (__instance is Fsm body) Self.NoteExtraction(body, __0 as FsmState);
         if (__instance is Fsm scene && Self.NativeSceneMachine(scene)) return Self.NativeSceneTransition(scene, __0 as FsmState);
         if (__instance is Fsm mother && Self.MotherMachine(mother)) return Self.MotherTransition(mother, __0 as FsmState);
         if (__instance is Fsm special && Self.EffigyMachine(special)) return Self.EffigyTransition(special, __0 as FsmState);

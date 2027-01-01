@@ -143,7 +143,7 @@ public sealed partial class Bridge : BaseUnityPlugin
             PatchRuns();
             PatchCocoonChat();
             PatchLostLace();
-            PatchSoloDeathReturn();
+            PatchGodhomeCompat();
             Patch("SilksongMultiplayer.MultiplayerMenu", "Build", null, nameof(AddSanctumWorldButton));
             _ = Member(T("SilksongMultiplayer.MultiplayerMenu"), "worldButtons");
             _ = Method(T("SilksongMultiplayer.MultiplayerMenu"), "AskName");
@@ -176,7 +176,6 @@ public sealed partial class Bridge : BaseUnityPlugin
                 RunCocoonRegression();
                 RunLostLaceRegression();
                 RunSanctumButtonRegression();
-                StartCoroutine(SoloDeathMarkerRegression());
             }
             Logger.LogInfo("Loom Coop " + Version + " active in independent test profile; participants=dynamic(1-200); simulation=" + localHarness);
         }
