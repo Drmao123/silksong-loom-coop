@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using BepInEx.Configuration;
 using LoomCoop.Core;
@@ -10,6 +10,7 @@ public sealed partial class Bridge
     private ConfigEntry<int> guestBossPolicy = null!;
     private readonly BossRequestQueue bossRequests = new();
     private int selectedBossRequest;
+    private GUIStyle? requestLabelStyle, requestButtonStyle, requestTitleStyle;
     private uint statsHitSequence;
     private void PatchRequestAndStats()
     {
@@ -62,7 +63,7 @@ public sealed partial class Bridge
         var chat=Prop("SilksongMultiplayer.ChatUI","Instance");
         if(cocoonChatOpen || chat!=null && (bool)(Value(chat,"isOpen")??false))return;
         for(int i=0;i<requests.Length;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i)))selectedBossRequest=i;
-        if(!Input.GetKeyDown(KeyCode.H) && !Input.GetKeyDown(KeyCode.J))return;
+        if(!Input.GetKeyDown(KeyCode.H) && !Input.GetKeyDown(KeyCode.K))return;
         var chosen=bossRequests.Take(requests[selectedBossRequest].Id,Time.realtimeSinceStartup);
         if(chosen==null)return;
         if(Input.GetKeyDown(KeyCode.H))StartApprovedBoss(chosen);else ReplyBossRequest(chosen,"房主拒绝了你的 Boss 请求，请留在大厅");
@@ -70,23 +71,38 @@ public sealed partial class Bridge
     private void DrawBossRequests()
     {
         if(!Active || !Authority)return;
-        var settings=Prop("SilksongMultiplayer.RoomSettingsMenu","Instance");
-        if(settings!=null && Value(settings,"canvasObject") is GameObject canvas && canvas.activeInHierarchy)
+        var oldMatrix=GUI.matrix;bool oldEnabled=GUI.enabled;
+        float scale=Mathf.Max(0.75f,Mathf.Min(Screen.width/1280f,Screen.height/720f));
+        GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));GUI.enabled=true;
+        float height=Screen.height/scale;
+        var label=requestLabelStyle ??= new GUIStyle(GUI.skin.label){fontSize=20,wordWrap=true};
+        var button=requestButtonStyle ??= new GUIStyle(GUI.skin.button){fontSize=20};
+        var title=requestTitleStyle ??= new GUIStyle(label){fontSize=22};
+        try
         {
-            GUILayout.BeginArea(new Rect(20,Screen.height-190,500,150),GUI.skin.box);
-            GUILayout.Label("房间设置 · 客机选择 Boss（立即保存）");
-            guestBossPolicy.Value=GUILayout.SelectionGrid(guestBossPolicy.Value,new[]{"客机可选","仅房主可选","房主审批"},3);
+            var settings=Prop("SilksongMultiplayer.RoomSettingsMenu","Instance");
+            bool settingsOpen=settings!=null && Value(settings,"canvasObject") is GameObject canvas && canvas.activeInHierarchy;
+            if(settingsOpen)
+            {
+                GUILayout.BeginArea(new Rect(12,height-245,245,230),GUI.skin.box);
+                GUILayout.Label("客机选择 Boss",title);
+                GUILayout.Label("点击后立即保存",label);
+                guestBossPolicy.Value=GUILayout.SelectionGrid(guestBossPolicy.Value,new[]{"客机可选","仅房主可选","房主审批"},1,button,GUILayout.Height(135));
+                GUILayout.EndArea();
+            }
+            var requests=bossRequests.Items;if(requests.Length==0)return;
+            float panelHeight=70+requests.Length*36;
+            GUILayout.BeginArea(new Rect(12,Mathf.Max(12,height-panelHeight-(settingsOpen?255:18)),570,panelHeight),GUI.skin.box);
+            GUILayout.Label("客机挑战请求",title);
+            GUILayout.Label("1–9 选择　H 同意　K 拒绝",label);
+            for(int i=0;i<requests.Length;i++)
+            {
+                var r=requests[i];var boss=Call("Godhome.BossCatalog","Find",r.Boss);
+                string name=boss==null?r.Boss:(string)Value(boss,"DisplayName")!;
+                GUILayout.Label((i==selectedBossRequest?"▶ ":"  ")+(i+1)+". "+name+" · "+new[]{"素织","重织","断丝"}[r.Tier]+" · "+Math.Max(0,Math.Ceiling(r.Expires-Time.realtimeSinceStartup))+"秒",label,GUILayout.Height(34));
+            }
             GUILayout.EndArea();
         }
-        var requests=bossRequests.Items;if(requests.Length==0)return;
-        GUILayout.BeginArea(new Rect(20,Screen.height-360,520,330),GUI.skin.box);
-        GUILayout.Label("客机挑战请求 · 数字 1–9 选择 · H 同意 · J 拒绝");
-        for(int i=0;i<requests.Length;i++)
-        {
-            var r=requests[i];var boss=Call("Godhome.BossCatalog","Find",r.Boss);
-            string name=boss==null?r.Boss:(string)Value(boss,"DisplayName")!;
-            GUILayout.Label((i==selectedBossRequest?"▶ ":"  ")+(i+1)+". "+name+" · "+new[]{"素织","重织","断丝"}[r.Tier]+" · "+Math.Max(0,Math.Ceiling(r.Expires-Time.realtimeSinceStartup))+"秒");
-        }
-        GUILayout.EndArea();
+        finally {GUI.matrix=oldMatrix;GUI.enabled=oldEnabled;}
     }
 }

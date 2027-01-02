@@ -112,7 +112,6 @@ public sealed partial class Bridge
         var health = BossComponents().FirstOrDefault(c => c.gameObject.name == actor);
         var machine = health == null ? null : health.GetComponents<PlayMakerFSM>().FirstOrDefault(f => f.FsmName == "Control");
         if (machine == null || state.Length > 128 || !machine.FsmStates.Any(s => s.Name == state)) return;
-        if (!packet.Value<bool>("transition") && machine.ActiveStateName == state) return;
         // Validate the entire packet before consuming a sequence or writing any variables.
         if (numbers.Properties().Any(p => p.Name.Length > 128 || (p.Value.Type != JTokenType.Float && p.Value.Type != JTokenType.Integer)
             || !FiniteDecision(p.Value.Value<float>())) || booleans.Properties().Any(p => p.Name.Length > 128 || p.Value.Type != JTokenType.Boolean)
@@ -128,6 +127,7 @@ public sealed partial class Bridge
             resolved[p.Name] = node.gameObject;
         }
         if (!decisionWindow.Accept(actor, packet.Value<uint>("seq"), sender, sessionHost)) return;
+        if (!packet.Value<bool>("transition") && machine.ActiveStateName == state) return;
         // Join/To Middle must start from the same pose, not a delayed previous
         // corner's interpolation. This also repairs refight-Lie Lace startup.
         {
@@ -144,7 +144,9 @@ public sealed partial class Bridge
         foreach (var p in booleans.Properties()) { var v = vars.FindFsmBool(p.Name); if (v != null) v.Value = p.Value.Value<bool>(); }
         foreach (var p in strings.Properties()) { var v = vars.FindFsmString(p.Name); if (v != null) v.Value = p.Value.Value<string>(); }
         foreach (var p in resolved) { var v = vars.FindFsmGameObject(p.Key); if (v != null) v.Value = p.Value; }
-        if (!packet.Value<bool>("transition") && machine.ActiveStateName == state) return;
+        // Re-entering an identical authoritative state replays roar/phase
+        // audio actions. Variables above still catch up without restarting it.
+        if (DancerRound && machine.ActiveStateName == state) return;
         decisionApplying = machine.Fsm; decisionState = state; decisionEntryPending = true;
         try { machine.Fsm.SetState(state); }
         finally { decisionApplying = null; decisionState = ""; decisionEntryPending = false; }

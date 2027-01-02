@@ -68,8 +68,9 @@ public sealed partial class Bridge
         if (sceneName.Length == 0 || !scene.IsValid() || !scene.isLoaded) return false;
         string[] container = BossCompatibility.Container(GeometryBoss).Split('/');
         var roots = scene.GetRootGameObjects().Where(g => g.name == container[0]).Take(2).ToArray();
-        if (roots.Length != 1) return false;
-        var bossRoot = container.Length == 1 ? roots[0].transform : roots[0].transform.Find(string.Join("/", container.Skip(1)));
+        var bossRoot = GeometryBoss == "last_judge"
+            ? BossComponents().FirstOrDefault(c => c.gameObject.name == "Last Judge")?.transform
+            : roots.Length != 1 ? null : container.Length == 1 ? roots[0].transform : roots[0].transform.Find(string.Join("/", container.Skip(1)));
         if (bossRoot == null) return false;
         var selected = new HashSet<Transform>();
         geometryScope.Clear();
@@ -152,7 +153,11 @@ public sealed partial class Bridge
         {
             if (!geometryReceived && geometryAwaitUntil == 0) geometryAwaitUntil = Time.unscaledTime + 8;
             if ((geometryReceived && Time.unscaledTime - geometryReceivedAt > 3) || (!geometryReceived && Time.unscaledTime > geometryAwaitUntil))
-            { Send(new JObject { ["kind"] = "abort-request" }); BeginReturn("场地几何同步超时，本场取消且不记通关"); }
+            {
+                if (GeometryBoss == "last_judge")
+                { if(!geometryWarning){geometryWarning=true;Logger.LogWarning("JUDGE chain presentation sync unavailable; combat remains active");} return; }
+                Send(new JObject { ["kind"] = "abort-request", ["reason"] = "geometry-timeout", ["boss"] = GeometryBoss }); BeginReturn("场地几何同步超时，本场取消且不记通关");
+            }
             return;
         }
         if (localHarness || roster.Length < 2) return;
