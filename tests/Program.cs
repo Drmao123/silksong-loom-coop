@@ -1,4 +1,4 @@
-﻿using LoomCoop.Core;
+using LoomCoop.Core;
 using Newtonsoft.Json;
 
 int passed = 0;
@@ -725,4 +725,6 @@ Check(RoomRoster.OwnerForSession(0, 1, true, true, 9) == 0, "missing joined-room
 Check(RoomRoster.OwnerForSession(0, 1, true, false, 9) == 0, "stale lobby owner lookup still fails closed");
 Check(RoomRoster.OwnerForSession(2, 1, true, true, 9) == 2, "native room owner is preserved for host migration checks");
 Check(RoomRoster.OwnerForSession(0, 1, false, false, 0) == 0, "guest or ended session cannot claim offline ownership");
+Check(BossCompatibility.Scene("great_conchflies") == "Coral_11" && BossCompatibility.GeometryPath("great_conchflies", "Gates/Battle Gate Conch"), "conch arena gate collider and presentation are synchronized");
+Check(!BossCompatibility.GeometryPath("great_conchflies", "Driller A") && !BossCompatibility.GeometryPath("great_conchflies", "Gates/../Driller A"), "gate synchronization excludes boss actors and escaped paths");
 Console.WriteLine($"{passed} checks passed. No live Unity/Steam multiplayer was exercised.");

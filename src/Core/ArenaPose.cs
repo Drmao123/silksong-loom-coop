@@ -11,6 +11,7 @@ public static class BossCompatibility
     private static readonly string[] nylethRoots = { "Wall Spike L", "Wall Spike R" };
     private static readonly string[] plasmaRoots = { "Blue Whale Boss" };
     private static readonly string[] dancerRoots = { "Join Ring", "Join Glow" };
+    private static readonly string[] conchRoots = { "Gates" };
     private static readonly string[] trobbioRoots = { "Gates" };
     private static readonly string[] pinstressRoots = { "Charge Effect" };
     private static readonly string[] laceRoots = { "Lace Boss2 New" };
@@ -18,6 +19,7 @@ public static class BossCompatibility
     public static bool RootPose(string? boss, string? path) => boss == "grand_mother_silk" && path == "Silk Boss"
         || boss == "lace_2" && path == "Lace Boss2 New";
     public static string Container(string? boss) => boss == "cogwork_dancers" ? "Dancer Control"
+        : boss == "great_conchflies" ? "Black Thread States Thread Only Variant/Normal World/Boss Scene"
         : boss == "tormented_trobbio" ? "Grand Stage Scene/Boss Scene TormentedTrobbio"
         : boss == "pinstress" ? "Pinstress Control/Pinstress Scene/Pinstress Boss"
         : boss == "clover_dancers" ? "Boss Scene/Dancer Control" : "Boss Scene";
@@ -26,10 +28,10 @@ public static class BossCompatibility
         : boss == "plasmalax" ? "Bay_Island_Basement_boss" : boss == "cogwork_dancers" ? "Cog_Dancers_boss"
         : boss == "tormented_trobbio" ? "Library_13" : boss == "pinstress" ? "Peak_07"
         : boss == "clover_dancers" ? "Clover_10" : boss == "lace_2" ? "Song_Tower_01"
-        : boss == "grand_mother_silk" ? "Cradle_03" : "";
+        : boss == "great_conchflies" ? "Coral_11" : boss == "grand_mother_silk" ? "Cradle_03" : "";
     public static string[] GeometryRoots(string? boss) => boss == "bell_eater"
         ? bellRoots : boss == "nyleth" ? nylethRoots : boss == "plasmalax" ? plasmaRoots : boss == "cogwork_dancers" ? dancerRoots
-        : boss == "tormented_trobbio" ? trobbioRoots : boss == "pinstress" ? pinstressRoots
+        : boss == "great_conchflies" ? conchRoots : boss == "tormented_trobbio" ? trobbioRoots : boss == "pinstress" ? pinstressRoots
         : boss == "clover_dancers" ? dancerRoots : boss == "lace_2" ? laceRoots
         : boss == "grand_mother_silk" ? motherRoots : Array.Empty<string>();
     public static bool GeometryPath(string? boss, string? path)

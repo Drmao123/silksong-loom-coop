@@ -27,12 +27,16 @@ public sealed partial class Bridge
     private bool DecisionRound => DancerRound || Round && (GeometryBoss == "nyleth" || GeometryBoss == "bell_eater" || GeometryBoss == "pinstress" || GeometryBoss == "lace_2");
     private void PatchDancerDecisions()
     {
+        Patch("HutongGames.PlayMaker.Actions.ObjectJitter", "OnFixedUpdate", nameof(AllowDancerIntroJitter));
         Patch("SilksongMultiplayer.NetworkDataSender", "SendEnemyFsmStateData", nameof(SendDancerDecision));
         foreach (string kind in new[] { "GameObject", "String", "Float", "Int", "Bool", "Vector2", "Vector3" })
             Patch("HutongGames.PlayMaker.Actions.SetFsm" + kind, "DoSetFsm" + kind, nameof(AllowDancerLocalWrite));
         Patch("HutongGames.PlayMaker.Actions.ActivateGameObject", "OnEnter", nameof(AllowDancerPatternActivation), nameof(DancerPatternActivated));
         Patch("HutongGames.PlayMaker.Actions.ActivateGameObject", "OnExit", nameof(AllowDancerGeometryExit));
     }
+    private static bool AllowDancerIntroJitter(FsmStateAction __instance) => !(Self.Round && !Self.Authority
+        && Self.GeometryBoss == "cogwork_dancers" && Self.mode == Phase.Fighting && __instance.Fsm != null
+        && Self.DancerMachine(__instance.Fsm) && __instance.Fsm.ActiveStateName.IndexOf("Windup", StringComparison.OrdinalIgnoreCase) >= 0);
     private static bool SendDancerDecision(string __0, string __1, string __2)
     {
         if (Self.NativeSceneRound && (__0 == "Driller A" || __0 == "Driller B")
@@ -128,7 +132,7 @@ public sealed partial class Bridge
         {
             machine.transform.localScale = scale; machine.transform.position = position;
             var avatar = machine.GetComponent(T("SilksongMultiplayer.EnemyAvatar"));
-            if (avatar != null) Method(avatar.GetType(), "UpdatePosition").Invoke(avatar, new object[] { position });
+            if (avatar != null) ApplyLostLacePosition(avatar, position, GeometryBoss == "cogwork_dancers" && state.IndexOf("Windup", StringComparison.OrdinalIgnoreCase) >= 0);
         }
         var vars = machine.FsmVariables;
         foreach (var p in numbers.Properties())

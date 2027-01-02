@@ -48,7 +48,7 @@ public sealed partial class Bridge
     {
         if (fsm.GameObject == null || !IsArenaObject(fsm.GameObject)) return false;
         if (BellGeometry && fsm.GameObject.name == "Centipede Control" && fsm.Name == "Control") return true;
-        if (GeometryObject(fsm.GameObject) && (GeometryBoss == "tormented_trobbio" && fsm.Name == "BG Control"
+        if (GeometryObject(fsm.GameObject) && ((GeometryBoss == "tormented_trobbio" || GeometryBoss == "great_conchflies") && fsm.Name == "BG Control"
             || GeometryBoss == "pinstress" && fsm.Name == "Effect Control")) return true;
         // Local player collision/recoil/grab FSMs still run. Only the scene's
         // autonomous movement/geometry controllers are held.
