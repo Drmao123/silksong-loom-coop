@@ -44,7 +44,7 @@ public sealed partial class Bridge
         hitVisualSequence = 0; hitVisuals.Clear(); damageSender = 0;
         roundSessions.Clear(); nextHello = 0;
         ClearLostLace();
-        ClearSoloDeathReturn();
+        ClearReconnect();
         scaledHealth.Clear(); phaseHealthScales.Clear();
         lobbyRecoveryPending = false;
         arenaScenes.Clear();
@@ -92,11 +92,9 @@ public sealed partial class Bridge
             var peer = new Peer { Seen = Time.unscaledTime, Signature = p.Value<string>("signature") ?? "", State = p.Value<string>("state") ?? "",
                 Token = token, Phase = p.Value<string>("phase") ?? "" };
             peers[sender] = peer;
-            if (!Authority && sender == sessionHost && !Round && peer.Phase != "Lobby")
-                status = string.IsNullOrEmpty(p.Value<string>("runId")) ? "房主正在挑战，新加入的玩家请在大厅等待下一场"
-                    : "房主正在连战，新加入的玩家请在大厅等待下一轮";
-            if (Authority && Round && mode != Phase.Returning && roundSessions.TryGetValue(sender, out string previous) && previous != token)
-                Abort("队友重新加入，本场取消；请在大厅重新选择 Boss");
+            string peerAttempt = p.Value<string>("attempt") ?? "";
+            if (!Authority && sender == sessionHost) NoteHostRound(p, peer, peerAttempt);
+            if (Authority) NoteGuestReturn(sender, peer, peerAttempt);
             // A rejoined process cannot acknowledge its previous incarnation's
             // return packet, but a fresh matching lobby handshake proves arrival.
             if (Authority && mode == Phase.Returning && roster.Contains(sender) && peer.Signature == Signature
@@ -114,6 +112,7 @@ public sealed partial class Bridge
             if (changed) RebuildRecords(); return;
         }
         if (kind == "player-presence") { ReceivePlayerPresence(p, sender); return; }
+        if (kind == "drop") { if (sender == sessionHost && !Authority) ReceiveDrop(p); return; }
         string id = p.Value<string>("attempt") ?? "";
         if (kind == "prepare" && sender == sessionHost && !Authority)
         {
@@ -122,14 +121,18 @@ public sealed partial class Bridge
             if (!PartyHealth.ValidRoster(incoming, sessionHost) || !incoming.Contains(Me)
                 || incoming.Except(Members).Any()) return;
             if (mode == Phase.Preparing && id == attempt) { Send(new JObject { ["kind"] = "ready" }); return; }
-            string origin = p.Value<string>("origin") ?? "Lobby";
+            // A readmitted player enters this stage straight from the lobby.
+            bool rejoin = p["rejoin"] is JArray returning && returning.ToObject<ulong[]>()!.Contains(Me);
+            string origin = rejoin ? "Lobby" : p.Value<string>("origin") ?? "Lobby";
             if (State != origin || (origin == "Lobby" ? mode != Phase.Lobby : coopRun == null
                 || (origin == "Won" ? mode != Phase.Fighting : origin != "Rest" || mode != Phase.Rest))) return;
-            if (!ValidateBoss(p) || !AcceptRunDescriptor(p, incoming)) { status = "Boss或连战数据不匹配"; return; }
+            if (!ValidateBoss(p) || !AcceptRunDescriptor(p, incoming, origin, rejoin)) { status = "Boss或连战数据不匹配"; return; }
+            p["origin"] = origin;
             ResetRound(p["run"] != null); attempt = id; command = p; roster = incoming; arenaScene = p.Value<string>("scene")!;
             mode = Phase.Preparing; deadline = Time.unscaledTime + 90;
             if (p["run"] != null) NormalizeRunCocoon();
-            Send(new JObject { ["kind"] = "ready" }); status = "已就绪，等待房主"; return;
+            Send(new JObject { ["kind"] = "ready" });
+            status = rejoin ? "正在归队，从第" + (RunIndex + 1) + "场继续连战" : "已就绪，等待房主"; return;
         }
         if (id != attempt || attempt.Length == 0 || !roster.Contains(sender)) return;
         if (HandleRunMessage(p, sender)) return;
@@ -145,7 +148,12 @@ public sealed partial class Bridge
         }
         else if (kind == "return" && sender == sessionHost && !Authority) BeginReturn(p.Value<string>("reason") ?? "coop return");
         else if (kind == "returned" && Authority && mode == Phase.Returning) challenge?.Returned(sender, id);
-        else if (kind == "abort-request" && Authority) Abort("队友请求取消挑战");
+        else if (kind == "abort-request" && Authority)
+        {
+            // Only a failed load is the sender's own problem. The cancel button still ends the fight for everyone.
+            if (p.Value<bool>("failed") && CanContinueWithout) LosePlayers(new[] { sender }, "队友加载失败");
+            else Abort("队友请求取消挑战");
+        }
         else if (kind == "boss-state" && sender == sessionHost && !Authority && mode == Phase.Fighting) ApplyBossSnapshot(p);
         else if (kind == "native-scene" && sender == sessionHost && !Authority && mode == Phase.Fighting) ReceiveNativeScene(p, sender);
         else if (kind == "native-audio" && sender == sessionHost && !Authority && (mode == Phase.Loading || mode == Phase.Fighting)) ReceiveNativeAudio(p);
@@ -212,7 +220,7 @@ public sealed partial class Bridge
         if (command == null || State != (command.Value<string>("origin") ?? "Lobby")) { if (Authority) Abort("战场初始化状态不一致"); return; }
         object boss = Call("Godhome.BossCatalog", "Find", command.Value<string>("boss"))!;
         arenaScenes.Clear(); arenaScenes.Add(arenaScene); if (!RunRest) arenaScenes.Add((string)Value(boss, "Scene")!);
-        ClearArenaCaches(); mode = Phase.Loading; deadline = Time.unscaledTime + 90;
+        ClearArenaCaches(); mode = Phase.Loading; deadline = Time.unscaledTime + 90; rejoinDeadline = Time.unscaledTime + 45;
         if (!RunRest) BeginIntro();
         if (coopRun != null) EnterRunArena();
         else Applying(() =>
@@ -223,7 +231,7 @@ public sealed partial class Bridge
                 .Invoke(Controller, new object?[] { boss, command.Value<int>("tier"), command.Value<string>("statue") });
         });
         if (RunRest ? State != "ToRest" && State != "Rest" : State != "ToFight" && State != "Fight")
-        { if (Authority) Abort("圣所拒绝开始挑战"); else Send(new JObject { ["kind"] = "abort-request" }); }
+        { if (Authority) Abort("圣所拒绝开始挑战"); else Send(new JObject { ["kind"] = "abort-request", ["failed"] = true }); }
         status = "正在进入战场，等待所有玩家加载";
     }
     private void StartCombat()
@@ -235,7 +243,7 @@ public sealed partial class Bridge
         }
         else recordStore.Begin(attempt, command.Value<string>("boss")!, command.Value<int>("tier"), roster, localHarness);
         RebuildRecords(); PublishRecords();
-        TickPhantomGuard(true);
+        TickPhantomGuard(true); rejoining.Clear();
         Send(new JObject { ["kind"] = "go" }); goReceived = true; TryReleaseCombat();
         Logger.LogInfo("All " + roster.Length + " players loaded; authoritative combat started, attempt=" + attempt);
     }
@@ -252,7 +260,7 @@ public sealed partial class Bridge
         if (!Self.Active || Self.applying) return true;
         if (!Self.Authority || Self.mode != Phase.Fighting || Self.wonAnnounced) return false;
         if (!Self.localHarness && !(Self.EffigyRound ? Self.EffigyEndEvidence()
-            : Self.NativeSceneRound ? Self.SpecialNativeEndEvidence() : Self.AllBossesDead() || Self.DancerEndEvidence()))
+            : Self.NativeSceneRound ? Self.SpecialNativeEndEvidence() : Self.AllBossesDead() || Self.DancerEndEvidence() || Self.nativeExtraction))
         { Self.status = "等待 Boss 死亡状态确认"; return false; }
         return true;
     }
@@ -304,11 +312,13 @@ public sealed partial class Bridge
     }
     private void TickProtocol()
     {
+        IgnoreLocalStall();
         if (Time.unscaledTime >= nextHello)
         {
             nextHello = Time.unscaledTime + 3;
             Send(new JObject { ["kind"] = "hello", ["signature"] = Signature, ["state"] = State,
-                ["session"] = sessionToken, ["phase"] = mode.ToString(), ["runId"] = coopRun?.Id });
+                ["session"] = sessionToken, ["phase"] = mode.ToString(), ["runId"] = coopRun?.Id,
+                ["waiting"] = Authority && coopRun != null ? JArray.FromObject(RunRejoin.Waiting(coopRun.Players, coopRun.Active, coopRun.RejoinFailures)) : null });
         }
         // A timed-out acknowledgement must not permanently poison an otherwise
         // healthy lobby. Actual scene-transition faults remain visible.
@@ -326,10 +336,9 @@ public sealed partial class Bridge
         { BeginReturn("房主变化，本场取消"); status = "房主变化，正在安全返回大厅"; return; }
         if (!Authority && mode != Phase.Returning && peers.TryGetValue(sessionHost, out var hostPeer) && Time.unscaledTime - hostPeer.Seen > 20)
         { BeginReturn("房主连接中断，本场取消且不记通关"); status = "房主连接中断，正在安全返回大厅"; return; }
-        if (Authority && mode != Phase.Returning && !localHarness && (roster.Except(Members).Any()
-            || roster.Any(p => p != Me && (!peers.TryGetValue(p, out var peer) || Time.unscaledTime - peer.Seen > 20)))) Abort("成员离线，本场取消且不记通关");
-        if ((mode == Phase.Preparing || mode == Phase.Loading) && Time.unscaledTime > deadline)
-        { if (Authority) Abort("玩家就绪或加载超时"); else { Send(new JObject { ["kind"] = "abort-request" }); deadline = Time.unscaledTime + 30; } }
+        if (Authority && mode != Phase.Returning && !localHarness) CheckPeers();
+        if (mode == Phase.Preparing || mode == Phase.Loading) CheckBarrierDeadline();
+        CheckTeamDown();
         if (mode == Phase.Loading && (RunRest ? RestArrivalReady() : State == "Fight" && Scene == arenaScene && BossHealthReady()) && !loadedSent)
         {
             loadedSent = true; if (!RunRest) FreezeArena();

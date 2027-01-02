@@ -12,6 +12,15 @@ namespace LoomCoop;
 public sealed partial class Bridge
 {
     private readonly HashSet<int> gurrPrepared = new();
+    private bool nativeExtraction;
+    // Recorded at the transition itself: the next native action removes the body.
+    private void NoteExtraction(Fsm fsm, FsmState? next)
+    {
+        if (next?.Name != "Extract Kill" || !Round || !Authority || mode != Phase.Fighting || fsm.GameObject == null || !IsArenaObject(fsm.GameObject)
+            || !NativeBossFlow.ExtractionKill(GeometryBoss, fsm.GameObject.name, fsm.Name, next.Name)) return;
+        nativeExtraction = true;
+        Logger.LogInfo("NATIVE TERMINAL extraction kill; attempt=" + attempt);
+    }
     private bool DancerEndEvidence()
     {
         if (command?.Value<string>("boss") != "cogwork_dancers") return false;
@@ -34,6 +43,8 @@ public sealed partial class Bridge
             Logger.LogInfo("NATIVE TERMINAL verified boss=" + GeometryBoss + "; hostDown=" + Api("KnockedDown") + "; attempt=" + attempt);
             InvokeController("OnWin", "coop verified native special-death terminal");
         }
+        if (Round && Authority && mode == Phase.Fighting && State == "Fight" && !wonAnnounced && nativeExtraction)
+            InvokeController("OnWin", "coop verified native extraction kill");
     }
     private bool SpecialNativeEndEvidence()
     {
@@ -49,8 +60,8 @@ public sealed partial class Bridge
         {
             string Death(string name) => bosses.FirstOrDefault(b => b.gameObject.name == name)?.GetComponents<PlayMakerFSM>()
                 .FirstOrDefault(f => f.FsmName == "Death Control")?.ActiveStateName ?? "";
-            return NativeSceneFlow.BellTerminal(state,
-                Death("Giant Centipede Head"), Death("Giant Centipede Butt"));
+            bellKillHit |= NativeSceneFlow.BellKillHit(Death("Giant Centipede Head"), Death("Giant Centipede Butt"));
+            return NativeSceneFlow.BellTerminal(state, bellKillHit);
         }
         if (GeometryBoss != "great_conchflies") return false;
         var a = bosses.FirstOrDefault(b => b.gameObject.name == "Driller A");

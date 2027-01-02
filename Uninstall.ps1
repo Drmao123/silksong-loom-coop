@@ -7,7 +7,7 @@ NoLinks $game
 $stateFile=Join-Path $game 'LoomCoop-Steam-install.json'
 NoLinks $stateFile
 $state=Get-Content -LiteralPath $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json
-if($state.Version -notin @('0.3.9.1','0.3.9.2') -or $state.GameDir -ne $game -or $state.Status -ne 'Installed'){throw 'Invalid installation state'}
+if($state.Version -notin @($UpgradeVersions+$BundleVersion) -or $state.GameDir -ne $game -or $state.Status -ne 'Installed'){throw 'Invalid installation state'}
 $backup=[IO.Path]::GetFullPath($state.BackupDir)
 NoLinks $backup -Recurse
 $journal=Get-Content -LiteralPath (Join-Path $backup 'transaction.json') -Raw -Encoding UTF8 | ConvertFrom-Json

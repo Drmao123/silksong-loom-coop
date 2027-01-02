@@ -97,7 +97,12 @@ public sealed partial class Bridge
                     PrepareRunRound(run.Barrier.Completed, "Won", rest);
                 }
             }
-            else if (Authority && Time.unscaledTime > run.WonUntil) Abort("连战判胜确认超时，已取消本轮");
+            else if (Authority && Time.unscaledTime > run.WonUntil)
+            {
+                ulong[] missing = run.Barrier?.MissingWon ?? Array.Empty<ulong>();
+                if (missing.Length == 0 || missing.Contains(Me)) Abort("连战判胜确认超时，已取消本轮");
+                else LosePlayers(missing, "队友判胜确认超时");
+            }
         }
         else if (mode == Phase.Rest && State == "Rest")
         {

@@ -22,7 +22,7 @@ foreach (int count in new[] { 2, 3 })
     for (int n = 0; n < count - 1; n++) Check(!game.Returned(members[n], id), count + "p return waits for every peer");
     Check(game.Returned(members.Last(), id) && game.Phase == Phase.Lobby, count + "p all peers returned");
     string next = game.Prepare(); Check(next != id && !game.Ready(members.Last(), id), count + "p old attempt packets rejected on rematch");
-    game.CheckMembers(members.Take(count - 1)); Check(game.Phase == Phase.Fault, count + "p disconnect does not shrink quorum");
+    game.CheckMembers(members.Take(count - 1)); Check(game.Phase == Phase.Fault, count + "p unnamed membership change does not shrink quorum");
 }
 Throws(() => new Challenge(new ulong[] { 1, 1, 2 }), "duplicate roster rejected");
 Throws(() => new Challenge(new ulong[] { 0, 1 }, 2), "zero peer identity rejected");
@@ -535,11 +535,12 @@ Check(sceneWindow.Accept("great_conchflies", "::Boss AI", 1, 1, 1)
 Check(!sceneWindow.Accept("great_conchflies", "Driller Solo::Control", 1, 1, 1), "normal-world solo conch encounter cannot be commandeered");
 sceneWindow.Clear();
 Check(sceneWindow.Accept("bell_eater", "Centipede Control::Control", 1, 1, 1), "new attempt resets only its own master receive history");
-Check(!NativeSceneFlow.BellTerminal("Can Die", "Can Die", "Alive"), "Bell final-phase eligibility is not a kill receipt");
-Check(!NativeSceneFlow.BellTerminal("P1", "Death Hit V2", "Alive"), "stale endpoint death state alone cannot win a new Bell phase");
-Check(!NativeSceneFlow.BellTerminal("Wait For Both Left", "Alive", "Can Die"), "Bell end marker also requires an actual native lethal-hit sequence");
-Check(NativeSceneFlow.BellTerminal("Wait For Both Left", "Death Hit V2", "Can Die"), "Bell's real special-death event completes without Needolin/story interaction");
-Check(NativeSceneFlow.BellTerminal("Wait For Both Left", "Alive", "Dying"), "Bell native terminal accepts either endpoint as the real final-hit source");
+Check(!NativeSceneFlow.BellKillHit("Can Die", "Alive"), "Bell final-phase eligibility is not a kill receipt");
+Check(NativeSceneFlow.BellKillHit("Death Hit V2", "Can Die") && NativeSceneFlow.BellKillHit("Alive", "Dying"), "Bell lethal hit is recognized on either endpoint");
+Check(!NativeSceneFlow.BellTerminal("P1", true), "stale endpoint death state alone cannot win a new Bell phase");
+Check(!NativeSceneFlow.BellTerminal("Wait For Both Left", true), "Bell is not won while its head or butt is still finishing an attack");
+Check(!NativeSceneFlow.BellTerminal("Death Pause", false), "Bell end marker also requires an actual native lethal-hit sequence");
+Check(NativeSceneFlow.BellTerminal("Death Pause", true), "Bell's real special-death event completes without Needolin/story interaction");
 Check(!NativeSceneFlow.ConchTerminal("Battle Start", true, -100, -100), "conch HP depletion without final native KILL HIT cannot clear a stage");
 Check(!NativeSceneFlow.ConchTerminal("Kill Final Driller", false, 0, 0), "missing conch partner is never treated as a dead partner");
 Check(!NativeSceneFlow.ConchTerminal("Kill Final Driller", true, -100, 101), "remaining shared conch HP blocks premature victory");
@@ -548,8 +549,16 @@ Check(NativeSceneFlow.ConchTerminal("Kill Final Driller", true, 100, -101), "con
 Check(NativeSceneFlow.ConchTerminal("Kill Final Driller", true, -1, 1)
     && !NativeSceneFlow.ConchTerminal("Kill Final Driller", true, 0, 1), "actual one-HP forwarding proxy follows the native combined-HP boundary");
 Check(!NativeSceneFlow.ConchTerminal("Kill Final Driller", true, int.MaxValue, int.MaxValue), "overflowing malformed positive shared HP cannot wrap into a victory");
-Check(NativeSceneFlow.Terminal("bell_eater", "Wait For Both Left")
-    && !NativeSceneFlow.Terminal("bell_eater", "Can Die"), "Bell story cutscene is fenced only after the registered victory boundary");
+Check(NativeSceneFlow.Terminal("bell_eater", "Death Pause") && !NativeSceneFlow.Terminal("bell_eater", "Wait For Both Left")
+    && !NativeSceneFlow.Terminal("bell_eater", "Can Die"), "Bell victory boundary follows the end state registered by Godhome 0.28.4");
+Check(NativeSceneFlow.Fenced("bell_eater", "Wait For Both Left") && NativeSceneFlow.Fenced("bell_eater", "Death Pause")
+    && !NativeSceneFlow.Fenced("bell_eater", "Can Die"), "a client never replays Bell's lethal or terminal states from host frames");
+Check(NativeSceneFlow.Fenced("great_conchflies", "Kill Final Driller") && !NativeSceneFlow.Fenced("great_conchflies", "Wait For Both Left"),
+    "Bell-only fencing does not leak into the conch controller");
+Check(NativeBossFlow.ExtractionKill("plasmified_zango", "Blue Assistant", "Control", "Extract Kill"), "fourth extraction is a real kill despite positive HP");
+Check(!NativeBossFlow.ExtractionKill("plasmified_zango", "Blue Assistant", "Control", "Extract")
+    && !NativeBossFlow.ExtractionKill("plasmified_zango", "Blue Assistant", "Dialogue", "Extract Kill")
+    && !NativeBossFlow.ExtractionKill("moss_mother", "Blue Assistant", "Control", "Extract Kill"), "earlier extractions and other actors are not a kill");
 Check(NativeSceneFlow.Terminal("great_conchflies", "Kill Final Driller")
     && !NativeSceneFlow.Terminal("great_conchflies", "Battle Start"), "conch first-entry and final-death boundaries cannot be confused");
 Check(BossCompatibility.GeometryPath("grand_mother_silk", "Silk Boss")
@@ -648,14 +657,62 @@ foreach (int count in new[] { 4, 8, 16, 32, 64, 200 })
         && new WorldRecordStore(recordDir, groupWorld).Data.Receipts[attemptId].Players.Length == count,
         count + "p clear record persists with full roster");
 }
-Check(SoloDeathReturn.Eligible(true, 1, true, "moss_mother", false, false), "solo statue death chooses a standing return marker");
-foreach (int count in new[] { 2, 3, 4, 200 })
-    Check(!SoloDeathReturn.Eligible(true, count, true, "moss_mother", false, false), count + "p death keeps the existing multiplayer return path");
-Check(!SoloDeathReturn.Eligible(false, 1, true, "moss_mother", false, false), "ordinary single-player saves outside co-op mode retain native respawn");
-Check(!SoloDeathReturn.Eligible(true, 1, false, "moss_mother", false, false), "death in lobby does not target a stale boss statue");
-Check(!SoloDeathReturn.Eligible(true, 1, true, null, false, false), "catalog encounters without a return statue retain the safe native spawn");
-Check(!SoloDeathReturn.Eligible(true, 1, true, "door:p1", true, false), "gauntlet failure retains its native door/run handling");
-Check(!SoloDeathReturn.Eligible(true, 1, true, "moss_mother", false, true), "alternate HK1 lobby death path is untouched");
+var dropReady = new Challenge(new ulong[] { 1, 2, 3 }, 3); string dropReadyId = dropReady.Prepare();
+dropReady.Ready(1, dropReadyId); dropReady.Ready(2, dropReadyId);
+Check(dropReady.Missing.SequenceEqual(new ulong[] { 3 }), "ready barrier names the player it is waiting for");
+Check(!dropReady.Drop(new ulong[] { 99 }) && dropReady.Members.Length == 3, "dropping a stranger does not change the quorum");
+Check(dropReady.Drop(new ulong[] { 3 }) && dropReady.Phase == Phase.Loading, "dropping the last unready player completes the ready barrier once");
+Check(!dropReady.Ready(3, dropReadyId) && !dropReady.Loaded(3, dropReadyId), "dropped player cannot acknowledge the stage they left");
+Check(!dropReady.Loaded(1, dropReadyId) && dropReady.Missing.SequenceEqual(new ulong[] { 2 }), "remaining players still have to load");
+Check(dropReady.Loaded(2, dropReadyId) && dropReady.Phase == Phase.Fighting, "remaining party starts the fight");
+Check(!dropReady.Drop(new ulong[] { 2 }) && dropReady.Phase == Phase.Fighting && dropReady.Missing.Length == 0, "losing a player mid-fight keeps the fight running");
+Check(dropReady.Finish(dropReadyId, true) && dropReady.Returned(1, dropReadyId), "return barrier waits only for who is left");
+var dropLoad = new Challenge(new ulong[] { 1, 2, 3 }, 3); string dropLoadId = dropLoad.Prepare();
+foreach (ulong player in new ulong[] { 1, 2, 3 }) dropLoad.Ready(player, dropLoadId);
+dropLoad.Loaded(1, dropLoadId);
+Check(!dropLoad.Drop(new ulong[] { 3 }) && dropLoad.Phase == Phase.Loading, "load barrier keeps waiting for the other remaining player");
+Check(dropLoad.Drop(new ulong[] { 2 }) && dropLoad.Phase == Phase.Fighting, "load barrier opens when only loaded players remain");
+Throws(() => dropLoad.Drop(new ulong[] { 1 }), "last participant cannot be dropped");
+
+var dropRun = new RunBarrier(Guid.NewGuid().ToString("N"), new ulong[] { 1, 2, 3 }, 3);
+string dropStage = Guid.NewGuid().ToString("N"); dropRun.StartStage(0, dropStage);
+dropRun.Won(1, dropStage, false, false); dropRun.Won(2, dropStage, false, false);
+Check(!dropRun.AllWon && dropRun.MissingWon.SequenceEqual(new ulong[] { 3 }), "stage names the missing victory receipt");
+Check(!dropRun.Readmit(99) && !dropRun.Readmit(3), "no one joins or is counted twice while a stage is open");
+dropRun.Drop(new ulong[] { 3 });
+Check(dropRun.AllWon && dropRun.Damaged, "departure completes the stage but an unknown receipt forfeits the no-hit claim");
+Check(!dropRun.Readmit(3), "a player who left cannot return before the stage is committed");
+Check(dropRun.SealStage() && !dropRun.Readmit(99) && dropRun.Readmit(3) && !dropRun.Readmit(3), "only an original participant returns, once, between stages");
+dropRun.RestReady(1); dropRun.RestReady(2);
+Check(!dropRun.AllRestReady, "a returned player counts toward the next quorum again");
+dropRun.Drop(new ulong[] { 3 });
+Check(dropRun.AllRestReady, "leaving the rest stop does not block the players who are ready");
+string cleanStage = Guid.NewGuid().ToString("N"); var cleanRun = new RunBarrier(Guid.NewGuid().ToString("N"), new ulong[] { 1, 2 }, 2);
+cleanRun.StartStage(0, cleanStage); cleanRun.Won(1, cleanStage, false, false); cleanRun.Won(2, cleanStage, false, false); cleanRun.Drop(new ulong[] { 2 });
+Check(cleanRun.AllWon && !cleanRun.Damaged, "leaving after an undamaged receipt keeps the no-hit claim");
+Throws(() => cleanRun.Drop(new ulong[] { 1 }), "a run keeps at least one participant");
+cleanRun.SealStage(); cleanRun.Cancel();
+Check(!cleanRun.Readmit(2), "cancelled run cannot readmit anyone");
+
+ulong[] fullParty = { 1, 2, 3 }, stillHere = { 1, 2 }; var rejoinFailures = new Dictionary<ulong, int>();
+Check(RunRejoin.Returning(fullParty, stillHere, rejoinFailures, 1, false, _ => true).SequenceEqual(new ulong[] { 3 }), "returned player enters the next fight stage");
+Check(RunRejoin.Returning(fullParty, stillHere, rejoinFailures, 1, true, _ => true).Length == 0, "rest rooms wait for the next fight before readmitting");
+Check(RunRejoin.Returning(fullParty, stillHere, rejoinFailures, 1, false, _ => false).Length == 0, "a player still loading or on another version is not pulled in");
+Check(RunRejoin.Returning(fullParty, fullParty, rejoinFailures, 1, false, _ => true).Length == 0, "a complete party has nobody to readmit");
+rejoinFailures[3] = RunRejoin.MaxFailures;
+Check(RunRejoin.Returning(fullParty, stillHere, rejoinFailures, 1, false, _ => true).Length == 0 && RunRejoin.Waiting(fullParty, stillHere, rejoinFailures).Length == 0,
+    "repeated failed loads stop delaying the rest of the party");
+Check(RunRejoin.ValidStage(fullParty, fullParty, Array.Empty<ulong>(), 1, 0, false) && !RunRejoin.ValidStage(fullParty, stillHere, Array.Empty<ulong>(), 1, 0, false),
+    "first stage requires the complete party");
+Check(RunRejoin.ValidStage(fullParty, stillHere, Array.Empty<ulong>(), 1, 1, false) && RunRejoin.ValidStage(fullParty, fullParty, new ulong[] { 3 }, 1, 1, false),
+    "later stages accept a reduced party and its returning members");
+Check(!RunRejoin.ValidStage(stillHere, fullParty, Array.Empty<ulong>(), 1, 1, false), "a stranger cannot appear in a running gauntlet");
+Check(!RunRejoin.ValidStage(fullParty, stillHere, new ulong[] { 3 }, 1, 1, false) && !RunRejoin.ValidStage(fullParty, fullParty, new ulong[] { 1 }, 1, 1, false)
+    && !RunRejoin.ValidStage(fullParty, fullParty, new ulong[] { 3 }, 1, 2, true), "malformed readmission lists are rejected");
+Check(RunRejoin.CanContinue(Phase.Fighting, false, 0) && RunRejoin.CanContinue(Phase.Rest, true, 2) && RunRejoin.CanContinue(Phase.Loading, true, 1),
+    "a fight in progress and later gauntlet stages survive a departure");
+Check(!RunRejoin.CanContinue(Phase.Loading, false, 0) && !RunRejoin.CanContinue(Phase.Preparing, true, 0) && !RunRejoin.CanContinue(Phase.Returning, true, 3),
+    "a fight that never began is still cancelled and restarted with the right party");
 Check(RoomRoster.ForSession(Array.Empty<ulong>(), 1, true, false, 0).SequenceEqual(new ulong[] { 1 }), "owned world without a network room includes its single real player");
 Check(RoomRoster.ForSession(Array.Empty<ulong>(), 1, true, true, 2).Length == 0, "empty joined room remains blocked rather than silently becoming solo");
 Check(RoomRoster.ForSession(Array.Empty<ulong>(), 1, true, false, 2).Length == 0, "stale nonzero lobby is not interpreted as offline solo");

@@ -1,10 +1,275 @@
 [
   {
-    "RelativePath": "BepInEx\\plugins\\LoomCoop\\LoomCoop.Experimental.dll",
-    "OldHash": "E737E3C54A0425A2E7379902862154315CF4EC1416D556B7D1F1D6E8338481DD"
+    "RelativePath": "BepInEx\\plugins\\Godhome\\Godhome.dll",
+    "OldHash": {
+      "0.3.9.1": "7D85A2034F0C05F6B1D20A42C0FDDF31409914F3F38D433E94DE0864D4026EDB",
+      "0.3.9.2": "7D85A2034F0C05F6B1D20A42C0FDDF31409914F3F38D433E94DE0864D4026EDB"
+    }
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\data\\bosses.json",
+    "OldHash": {
+      "0.3.9.1": "9DA08A34B22DF3CC97B9E5C22C84FB9EA6EF6AB3064498648815BDA4B5C2BF2F",
+      "0.3.9.2": "9DA08A34B22DF3CC97B9E5C22C84FB9EA6EF6AB3064498648815BDA4B5C2BF2F"
+    }
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\data\\pantheons.json",
+    "OldHash": {
+      "0.3.9.1": "2972EDF4CF5758647BFA348368178B3488A9270694C1DBE873A7800AFD2D9CD0",
+      "0.3.9.2": "2972EDF4CF5758647BFA348368178B3488A9270694C1DBE873A7800AFD2D9CD0"
+    }
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\languages\\en.json",
+    "OldHash": {
+      "0.3.9.1": "C9069EA7513CF15ABDB2A9DBD2AB90A0DF45DE4B8BCCF408CEB21A93DE07399E",
+      "0.3.9.2": "C9069EA7513CF15ABDB2A9DBD2AB90A0DF45DE4B8BCCF408CEB21A93DE07399E"
+    }
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\languages\\zh.json",
+    "OldHash": {
+      "0.3.9.1": "58318AD0AA8D6A2071548A7D9D6F6BFB4262023B4A502C5A55FD1A73E9C97A26",
+      "0.3.9.2": "58318AD0AA8D6A2071548A7D9D6F6BFB4262023B4A502C5A55FD1A73E9C97A26"
+    }
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\data\\statues.json",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-bell-beast.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-broodmother.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-cogwork-clapper.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-craggler.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-crawfather.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-crust-king-khann.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-disgraced-chef-lugoli.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-first-sinner.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-groal-the-great.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-gurr-the-outcast.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-lace.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-last-judge.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-palestag.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-second-sentinel.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-sister-splinter.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-skarrsinger-karmelita.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-skull-tyrant.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-summoned-saviour.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-trobbio.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-voltvyrm.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-watcher-at-the-edge.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\display-widow.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-blue-assistant.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-blueblood-angel.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-blueblood-whale.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-bone-flyer-giant.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-clockwork-dancer.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-clover-dancer.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-conductor-boss.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-coral-conch-driller-giant.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-dock-guard-thrower.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-flower-queen.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-garmond-zaza.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-garmond.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-giant-centipede.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-giant-flea.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-gull-boss.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-lost-lace.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-mossbone-mother.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-phantom.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-pinstress-boss.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-pirate-boss-kelp.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-pirate-boss.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-seth.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-shakra.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-silk-boss.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-song-golem.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-tormented-trobbio.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-vampire-gnat.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\journal-wisp-pyre-effigy.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\pair-mossbone-mother.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\tk2d-areabone-bone-flyer-giant-cln-antic-roar0003.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\tk2d-areabone-skull-king-cln-sk-roar0001.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\tk2d-laceboss-lace-cln-lace-engarde0000.png",
+    "OldHash": null
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\Godhome\\statues\\tk2d-patch-areabay-bay-pirate-boss-cln-pb-roar0002.png",
+    "OldHash": null
   },
   {
     "RelativePath": "BepInEx\\plugins\\LoomCoop\\LoomCoop.Core.dll",
-    "OldHash": "358244C0EB9246D2D297D525C79DE2980F727B404AB802B6EEF858BFD8890B7D"
+    "OldHash": {
+      "0.3.9.1": "358244C0EB9246D2D297D525C79DE2980F727B404AB802B6EEF858BFD8890B7D",
+      "0.3.9.2": "A6A37C6EE9AB0A913A427BE67D69DCAF480F64918AA7C9932B14D458D110D1E6"
+    }
+  },
+  {
+    "RelativePath": "BepInEx\\plugins\\LoomCoop\\LoomCoop.Experimental.dll",
+    "OldHash": {
+      "0.3.9.1": "E737E3C54A0425A2E7379902862154315CF4EC1416D556B7D1F1D6E8338481DD",
+      "0.3.9.2": "2A6240A566DA5BAE2DB24C13DEE71A6D6C5EB94C9E1FCB3376F0E314D163912F"
+    }
   }
 ]

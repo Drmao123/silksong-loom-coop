@@ -20,7 +20,7 @@ namespace LoomCoop;
 [BepInDependency("local.silksong.godhome")]
 public sealed partial class Bridge : BaseUnityPlugin
 {
-    public const string Id = "local.loomcoop.experimental", Version = "0.3.9.2";
+    public const string Id = "local.loomcoop.experimental", Version = "0.4.0";
     internal static Bridge Self = null!;
     internal const string Marker = "loomcoop-prototype-v2";
     private const string ProfileMarker = "LoomCoop-test-profile.txt";
@@ -143,7 +143,8 @@ public sealed partial class Bridge : BaseUnityPlugin
             PatchRuns();
             PatchCocoonChat();
             PatchLostLace();
-            PatchSoloDeathReturn();
+            Patch("Godhome.ModeController", "BeginBoss", nameof(ResumeRunStage));
+            PatchGodhomeCompat();
             Patch("SilksongMultiplayer.MultiplayerMenu", "Build", null, nameof(AddSanctumWorldButton));
             _ = Member(T("SilksongMultiplayer.MultiplayerMenu"), "worldButtons");
             _ = Method(T("SilksongMultiplayer.MultiplayerMenu"), "AskName");
@@ -176,7 +177,6 @@ public sealed partial class Bridge : BaseUnityPlugin
                 RunCocoonRegression();
                 RunLostLaceRegression();
                 RunSanctumButtonRegression();
-                StartCoroutine(SoloDeathMarkerRegression());
             }
             Logger.LogInfo("Loom Coop " + Version + " active in independent test profile; participants=dynamic(1-200); simulation=" + localHarness);
         }
