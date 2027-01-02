@@ -1,4 +1,26 @@
-# 联机织忆圣所 0.2.5：测试者 / agent 安装说明
+# 联机织忆圣所 0.2.6：测试者 / agent 安装说明
+
+## 本版重点：实时菜单与战斗卡顿诊断
+
+联机圣所中按 Esc 打开菜单只拦住自己的游戏输入，不再暂停世界；背包也不暂停世界。其他玩家和 Boss 继续行动，开菜单不会获得无敌保护。普通游戏/非联机圣所模式的暂停行为保留。本机已观察到开菜单日志 `REALTIME MENU open=True; gameState=PLAYING; paused=False; timeScale=1`；远程两端和战斗中仍应分别复测。
+
+减少已知 XvX 逐次命中/状态切换的信息日志，保留 Warning/Error；完整缓存 Boss 后减少全场对象扫描；广播统计时不再复制整段私人挑战回执历史。这些是减负措施，**客机磁盘尖峰的根因仍未确认，不能说卡顿已解决**。
+
+`PERF IO` 是进程 I/O，包含 Steam 通信/IPC，不等于物理磁盘吞吐；不要把上万次进程写操作直接当成上万次磁盘写入。最终包使用 Windows 原生内存计数，旧本机预览版的 workingMB/privateMB=0 不可作为真实内存数据。所有参战者使用同一个 ZIP 中的 DLL；只看界面都是0.2.6不足以核对预览版与最终包是否一致，安装脚本会按哈希更新。
+
+### 客机卡顿采样（旧0.2.5也能用，不必先更新DLL）
+
+把本包的 `Capture-Stutter.ps1` 发给客机 agent。游戏运行中，在解压后的包目录执行，替换为客机自己的独立测试目录：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Capture-Stutter.ps1 -TestDir 'D:\Silksong-LoomCoop-Test' -DurationSeconds 180
+```
+
+此脚本只读系统计数，每3秒记录物理磁盘吞吐/队列、游戏进程 I/O/内存、系统可用内存与换页，以及日志大小。磁盘忙或换页多时额外记录进程名称和I/O排名；采样结束复制日志，生成本地 `LoomCoopTestData\stutter-时间.zip`，不会修改游戏或存档、不会上传。已在房主电脑完成18秒/6样本检查，无采样错误；这不代表已抓到客机故障。
+
+主客机应在**同版本**时再进入 Boss 复测。卡顿一恢复，记下发生的本地时间、Boss、是否全程卡或突然卡，再保留客机采样 ZIP；房主也可同时采样。游戏进程I/O、物理磁盘、换页、其他进程和日志增长需要一起对照，不能只凭一个计数定因。诊断包含日志、目录和可能的进程名称，分享前检查。
+
+`RunRealtimeMenuRegression` 应保持 false；不要自行开启测试开关。`QuietRepetitiveCombatLogs=true` 为默认减负设置，`PerformanceLog=true` 保留聚合诊断。
 
 本版支持在同一套联机圣所世界中，由 1、2、3 名真实玩家开战，不再要求固定人数。按每场开始时的实际参战人数确定 Boss 血量。包含 0.2.4 的断线返回和原初罪者开场修复。
 
@@ -10,10 +32,10 @@
 
 | 情况 | 需要的文件 |
 |---|---|
-| 没装过模组，或还没有独立测试副本 | `LoomCoop-0.2.5-complete.zip`，含 BepInEx、XvX 0.17.1、Godhome 0.23.0 和原配套前置 |
-| 已用旧完整包建立独立副本，适配版本 0.2.1～0.2.4 | `LoomCoop-0.2.5-hotfix.zip`，只更新适配插件和测试校验脚本 |
+| 没装过模组，或还没有独立测试副本 | `LoomCoop-0.2.6-complete.zip`，含 BepInEx、XvX 0.17.1、Godhome 0.23.0 和原配套前置 |
+| 已用旧完整包建立独立副本，适配版本 0.2.1～0.2.4 | `LoomCoop-0.2.6-hotfix.zip`，只更新适配插件和测试校验脚本 |
 
-完整包不包含游戏本体、Steam 账号、玩家存档或他人的世界记录。测试者应使用自己的 Steam 游戏，且游戏构建必须与房主一致；安装脚本会检查版本。所有参战者都应升级到 0.2.5，不混用旧版。
+完整包不包含游戏本体、Steam 账号、玩家存档或他人的世界记录。测试者应使用自己的 Steam 游戏，且游戏构建必须与房主一致；安装脚本会检查版本。所有参战者都应升级到 0.2.6，不混用旧版。
 
 ## 首次安装：使用完整包
 
@@ -21,8 +43,8 @@
 2. 在解压后的完整包目录打开 PowerShell，按自己电脑的实际位置替换下面两条路径：
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-TestCopy.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Hollow Knight Silksong' -TargetDir 'D:\Silksong-LoomCoop-Test-025' -WhatIf
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-TestCopy.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Hollow Knight Silksong' -TargetDir 'D:\Silksong-LoomCoop-Test-025'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-TestCopy.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Hollow Knight Silksong' -TargetDir 'D:\Silksong-LoomCoop-Test-026' -WhatIf
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-TestCopy.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Hollow Knight Silksong' -TargetDir 'D:\Silksong-LoomCoop-Test-026'
 ```
 
 脚本验证游戏/包哈希后复制基础游戏并安装模组，不改源游戏，不导入源目录的 MelonLoader、Mods 或其他旧模组。目标已经存在时会拒绝，不能强行覆盖。出现版本不一致或哈希失败时保留报错，先解决问题，不绕过检查。
@@ -30,7 +52,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-TestCopy.ps1 -
 3. 保持自己的 Steam 在线。在新测试目录运行：
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'D:\Silksong-LoomCoop-Test-025\Launch-Test.ps1'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'D:\Silksong-LoomCoop-Test-026\Launch-Test.ps1'
 ```
 
 每次从这个脚本启动：它先校验测试副本并备份系统存档，再启动对应测试游戏。不要改用 Steam 的“开始游戏”按钮，以免启动正式安装。
@@ -50,7 +72,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Apply-Hotfix.ps1 -Test
 
 ## 启动检查与进入同一世界
 
-- 游戏多人菜单/圣所提示应显示 `0.2.5`、`1～3 人，自适应人数`。
+- 游戏多人菜单/圣所提示应显示 `0.2.6`、`1～3 人，自适应人数`。
 - `BepInEx\LogOutput.log` 应出现 `participants=dynamic(1-3); simulation=False`，没有适配插件加载异常。
 - 配置必须保持 `EnableExperimentalRuntime=true`、`LocalFlowSimulation=false`、`AutoFlowSimulation=false`。不要打开模拟队友、自动判胜、调试秒杀或无敌来验证真实通关。
 - 新房主在多人菜单勾选“下一次新建世界使用织忆圣所模式”后创建世界；已有联机圣所世界可直接继续，无需重建。客机加入房主的同一房间和世界，等待同版本握手，再由房主选择 Boss/难度。
@@ -93,6 +115,6 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-Diagnostics.ps
 
 更新回退：关闭游戏，用同一次 `hotfix-backup-时间` 中的 `LoomCoop` 两份 DLL、`installed-sha256.json`、`Verify-TestCopy.ps1` 恢复到对应位置，再运行恢复后的校验脚本。不要随意覆盖世界记录；插件回退通常不要求回退玩家数据。
 
-已进行单人挑战后，旧 0.2.4 可能无法读取新增的一人场次回执；这时先完整保留 0.2.5 的世界记录，让 agent 处理兼容后再回退，不能直接删除新记录。
+已进行单人挑战后，旧 0.2.4 可能无法读取新增的一人场次回执；这时先完整保留 0.2.6 的世界记录，让 agent 处理兼容后再回退，不能直接删除新记录。
 
-本版核心自动检查 171 项通过。运行时、安装验证及仍未验证的范围见 `validation.txt`。门后连战仍在后续开发，本包不包含该功能。
+本版核心自动检查 174 项通过。运行时、安装验证及仍未验证的范围见 `validation.txt`。门后连战仍在后续开发，本包不包含该功能。
