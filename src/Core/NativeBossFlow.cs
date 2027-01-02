@@ -2,6 +2,8 @@ namespace LoomCoop.Core;
 
 public static class NativeBossFlow
 {
+    public static bool CloverFinalEvent(string scene,string actor,string fsm,string state) =>
+        scene=="Clover_10" && actor=="Boss Scene" && fsm=="Scene End" && state=="Exit Memory";
     public static bool CloverTerminal(string masterState, int killed) => masterState == "End" && killed >= 2;
     public static bool DancerTerminal(string boss, string masterState, int killed, string sequenceState) =>
         boss == "cogwork_dancers" && masterState == "End" && killed >= 2 && sequenceState == "Wait";

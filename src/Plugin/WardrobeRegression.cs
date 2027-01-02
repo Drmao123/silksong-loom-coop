@@ -8,18 +8,29 @@ public sealed partial class Bridge
 {
     private IEnumerator RunWardrobeRegression()
     {
-        var wardrobe=CoopWardrobe.Instance;wardrobe.Warm();
+        while(Scene!="Menu_Title")yield return null;
+        var wardrobe=CoopWardrobe.Instance;
+        var root=new GameObject("LoomCoop_inactive_wardrobe_probe");root.SetActive(false);DontDestroyOnLoad(root);
+        var original=new Texture2D(8,8,TextureFormat.RGBA32,false){name="atlas2"};
+        var pattern=new Color32[64];
+        for(int i=0;i<pattern.Length;i++)pattern[i]=i%2==0?new Color32(180,50,70,255):new Color32(240,240,240,0);
+        original.SetPixels32(pattern);original.Apply();
+        wardrobe.Resolve("Knight",original);
         float until=Time.realtimeSinceStartup+45;
         while(wardrobe.Loading && Time.realtimeSinceStartup<until)yield return null;
-        if(wardrobe.LoadedCount!=4)throw new InvalidOperationException("Wardrobe native shader/assets not ready: "+wardrobe.Error);
-        var root=new GameObject("LoomCoop_inactive_wardrobe_probe");root.SetActive(false);
-        var original=new Texture2D(4096,4096,TextureFormat.RGBA32,false){name="atlas2"};
         var custom=new Texture2D(2,2);
         var material=new Material(Shader.Find("Sprites/Default"));material.mainTexture=original;
         try
         {
             var blue=wardrobe.Resolve("Knight",original);
-            if(blue==null || wardrobe.Resolve("Enemy",original)!=null)throw new InvalidOperationException("Wardrobe atlas scope/size mismatch");
+            if(blue==null || wardrobe.Resolve("Enemy",original)!=null)throw new InvalidOperationException("Wardrobe native texture identity/scope mismatch");
+            var second=new Texture2D(8,8,TextureFormat.RGBA32,false){name="atlas2"};
+            if(wardrobe.Resolve("Knight",second)!=null)throw new InvalidOperationException("Same-name different native textures shared a cached atlas");
+            while(wardrobe.Loading)yield return null;
+            if(wardrobe.Resolve("Knight",second)==blue)throw new InvalidOperationException("Native identity cache collision");
+            Destroy(second);
+            if(CoopWardrobe.BluePixel(pattern[1]).a!=0 || CoopWardrobe.BluePixel(pattern[0]).b<=CoopWardrobe.BluePixel(pattern[0]).r)
+                throw new InvalidOperationException("Native palette/alpha preservation failed");
             DressView Create(string name){var child=new GameObject(name);child.transform.SetParent(root.transform);return new DressView{Renderer=child.AddComponent<MeshRenderer>()};}
             var own=Create("self");var peer=Create("peer");own.Renderer.sharedMaterial=peer.Renderer.sharedMaterial=material;
             var block=new MaterialPropertyBlock();int unrelated=Shader.PropertyToID("_LoomProbeOther");block.SetFloat(unrelated,0.375f);own.Renderer.SetPropertyBlock(block);
@@ -36,7 +47,7 @@ public sealed partial class Bridge
             ApplyDressTexture(own,blue,original);own.Renderer.GetPropertyBlock(block);block.SetTexture(DressTexture,custom);own.Renderer.SetPropertyBlock(block);
             ApplyDressTexture(own,null,custom);Expect(own,custom);
             ApplyDressTexture(peer,blue,original);ApplyDressTexture(peer,null,original);Expect(peer,original);
-            Logger.LogInfo("WARDROBE REGRESSION native: PASS; real compute shader and four atlases; three local modes; shared-material isolation; custom-skin handoff; restoration; unrelated properties preserved; no hero/save/network changed");
+            Logger.LogInfo("WARDROBE REGRESSION native: PASS; current native texture, identity cache, alpha preservation; three local modes; shared-material isolation; custom-skin handoff; restoration; unrelated properties preserved; no hero/save/network changed");
         }
         finally{Destroy(root);Destroy(material);Destroy(original);Destroy(custom);}
     }

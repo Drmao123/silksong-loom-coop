@@ -4,7 +4,7 @@
 
 # SilksongWardrobe
 
-SilksongWardrobe is a mod for [Hollow Knight Silksong](https://hollowknightsilksong.com/) which allows the player to change the color of Hornet's dress.
+SilksongWardrobe is a mod for [Hollow Knight Silksong](https://hollowknightsilksong.com/) which allows the player to change the color of Hornet's dress. 
 In addition to this, it also provides a non-technical solution for using custom skins/dress patterns for Hornet.
 All relevant textures needed for custom alterations are provided with the mod as .png files making it easy to create an experience tailored just for you.
 It is basically like how minecraft texturepacks work!
@@ -39,6 +39,6 @@ To configure which color you want Hornet's dress to be or if a different set of 
 
 If you experience any issues with this mod you are more than welcome to let me know and I will try to fix it.
 
-Due to loading and combining .png from disk this mod will take a few more extra seconds when first starting the game.
+Due to loading and combining .png from disk this mod will take a few more extra seconds when first starting the game. 
 
 Do **not** complain to the developers of Hollow Knight Silksong while using mods. If you experience any issues make sure to completely remove all mods to verify that the mods are not the issue before making any bug reports.

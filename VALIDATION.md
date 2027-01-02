@@ -1,11 +1,10 @@
-﻿# 0.4.5 validation
+﻿# 0.4.6 验证记录
 
-- Release build: zero warnings/errors. 621 Core checks passed, including all three local dress policies, custom skin exclusion and two-view independence.
-- Windows PowerShell 5.1: clean 0.4.4 -> 0.4.5 fixture, WhatIf no mutation, preserved current configuration/world/save data, backup verified, original uninstall pointer retained, repeat installation, uninstall restoration, injected post-copy failure rollback, unknown prior DLL rejected. Upgrade replaces two existing DLLs and adds ten Wardrobe service/resource files.
-- Native Unity startup: SilksongWardrobe Coop Adapter 0.4.5 and LoomCoop 0.4.5 loaded successfully, simulation=False. Actual upstream compute shader prepared all four Knight dress atlases.
-- Native inactive-renderer checks: Original/BlueTeammates/BlueSelf, shared-material isolation across two renderers, custom texture handoff, returning to native texture and preservation of unrelated MaterialPropertyBlock values all passed. Tests do not modify the hero, saves or network.
-- Actual menu: three modes and original custom-skin entry opened. Selecting BlueSelf saved the local choice and updated the menu label. Entering the sanctum with the dedicated test character displayed the blue dress and unchanged head.
-- After testing, development diagnostics were disabled and the prior local configuration restored. Public payload has diagnostics off by default and uses Original as the initial display mode.
-- No two-computer multiplayer acceptance was performed. Remote animation variants, imported skin combinations and both machines selecting different local modes remain live acceptance items. No new appearance mode is published by the adapter to Steam or to peer packets; the existing imported-skin synchronization remains active.
+- 编译完成，无警告或错误。625 项离线 Core 检查通过。
+- Windows PowerShell 5.1 测试覆盖 0.4.5 到 0.4.6 升级、WhatIf 不改文件、配置和存档保留、首次卸载备份指针保留、重复安装、卸载恢复、模拟失败回滚以及未知 DLL 拒绝安装。
+- Unity 原生检查加载了 0.4.6 插件。换色回归检查覆盖当前贴图转换、贴图对象独立缓存、透明度、三种本机显示模式、共享材质隔离、自定义皮肤交接、恢复原贴图和保留其他渲染属性。
+- 三叶草舞者结束事件与丝陷阱队友过滤已针对本机游戏程序集编译。完整的双端 Boss 战表现尚未验收。纹章与工具动画组合也需要实战复测。
+- 换色按当前游戏图集的红色布料色域处理。与布料共用图集的红色特效可能一起改变颜色。新遇到的图集在异步准备期间会先显示原生贴图。
+- 未进行双电脑联机验收，也未确认以上三项问题在所有场景均已消失。
 
-The bundle contains no personal saves, logs, backups or native game executable. Share this ZIP, not an installer directory that has already generated Backups.
+分享时请使用原始 Release ZIP，不要分享已经执行安装器并生成 **Backups** 的文件夹。

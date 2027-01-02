@@ -31,7 +31,7 @@ if(Test-Path -LiteralPath $stateFile){
   $from=@($upgradeRows | Where-Object RelativePath -eq $relative)
   $hash=$row.SHA256
   if($upgrade -and $from.Count -eq 1){
-   if(!$from[0].OldHash){
+   if(!$from[0].OldHash -or !$from[0].OldHash.($state.Version)){
     # New in this bundle: it must not replace a file that the old one did not install.
     if($old.Count -ne 0 -or (Test-Path -LiteralPath (SafePath $game $relative))){throw ('Unexpected existing file: '+$relative+'. Keep the current files and request a compatible upgrade.')}
     continue

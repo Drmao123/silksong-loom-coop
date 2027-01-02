@@ -15,6 +15,7 @@ public sealed partial class Bridge
     private HarmonyMethod? originalKnockMetadata;
     private PlayMakerFSM? cloverTerminalMaster;
     private float cloverTerminalScan;
+    private string cloverTerminalAttempt="";
     private sealed class AttackExpiry { public bool Hidden; }
     private readonly ConditionalWeakTable<Component,AttackExpiry> attackExpiry=new();
     private void PatchDeathAndEffects()
@@ -85,6 +86,7 @@ public sealed partial class Bridge
     private bool CloverTerminalEvidence()
     {
         if(!Round || GeometryBoss!="clover_dancers")return false;
+        if(cloverTerminalAttempt==attempt)return true;
         if(cloverTerminalMaster==null && Time.unscaledTime>=cloverTerminalScan)
         {
             cloverTerminalScan=Time.unscaledTime+0.5f;
@@ -99,7 +101,12 @@ public sealed partial class Bridge
     private bool BlockCloverStory(Fsm fsm,FsmState? next)
     {
         if(!Round || GeometryBoss!="clover_dancers" || !IsArenaObject(fsm.GameObject) || fsm.Name!="Scene End" || next?.Name!="Exit Memory")return false;
-        if(Authority && CloverTerminalEvidence())FinishCloverStage();
+        // The native Scene End event is emitted by the completed encounter.
+        // Latch it before rejecting its story transition. Complete on Update,
+        // after PlayMaker unwinds, to avoid reentrant OnWin during a transition.
+        if(Authority && mode==Phase.Fighting && NativeBossFlow.CloverFinalEvent(
+            fsm.GameObject.scene.name,fsm.GameObject.name,fsm.Name,next.Name))
+            cloverTerminalAttempt=attempt;
         Logger.LogInfo("CLOVER story Exit Memory held for authoritative stage completion");return true;
     }
     private void FinishCloverStage()

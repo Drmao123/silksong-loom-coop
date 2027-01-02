@@ -9,7 +9,7 @@ public static class ColorExtensions {
         h = (toH - fromH) % 1.0f;
         s = toS / fromS;
     }
-
+    
     private static void RGBToHSL(this Color color, out float h, out float s, out float l) {
         float max = Mathf.Max(color.r, Mathf.Max(color.g, color.b));
         float min = Mathf.Min(color.r, Mathf.Min(color.g, color.b));

@@ -21,7 +21,7 @@ namespace LoomCoop;
 [BepInDependency("local.loomcoop.wardrobe")]
 public sealed partial class Bridge : BaseUnityPlugin
 {
-    public const string Id = "local.loomcoop.experimental", Version = "0.4.5";
+    public const string Id = "local.loomcoop.experimental", Version = "0.4.6";
     internal static Bridge Self = null!;
     internal const string Marker = "loomcoop-prototype-v2";
     private const string ProfileMarker = "LoomCoop-test-profile.txt";
@@ -135,6 +135,7 @@ public sealed partial class Bridge : BaseUnityPlugin
             PatchMother();
             PatchPhaseHealth();
             PatchRoomSettings(); PatchRequestAndStats(); PatchDeathAndEffects(); PatchLocalWardrobe();
+            Patch("SilkSnare","OnGroundTriggerEntered",nameof(SnareEnemyOnly));
             Patch("SilksongMultiplayer.Patch_ChaseObjectGround", "Prefix", nameof(AllowDistanceRedirect));
             Patch("HutongGames.PlayMaker.Actions.GetHeroCStateEvent", "OnEnter", nameof(ConchTeamDeathCheck));
             Patch("HutongGames.PlayMaker.Actions.ApplyMusicCue", "OnEnter", nameof(NativeAudioAction));

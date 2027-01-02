@@ -341,11 +341,11 @@
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\LoomCoop\\LoomCoop.Core.dll",
-    "SHA256": "A06B553D5BC7C7273F59E1C761D86F7DDD92DDCD8D76A63C3C2CB043B44AF771"
+    "SHA256": "2D044415A7070A8291095323540F848C434BEB1C35D62B940C2B5EF163F7FE38"
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\LoomCoop\\LoomCoop.Experimental.dll",
-    "SHA256": "F16812632AEC0F03E4D705385663E646810E75C10597825A4E2BC5E7BBB77948"
+    "SHA256": "AFF4800CB0B2B6DD227E26A470638629F3A9A30FFEBF2329959CB26A84C642F4"
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\silksong_modding-DataManager\\languages\\en.json",
@@ -409,7 +409,7 @@
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\SilksongWardrobe\\LoomCoop.Wardrobe.dll",
-    "SHA256": "A002071CD7FA5FB09A60635C22A2032D8DA4645C8FA8A9DF1D989A5BE3C7EECC"
+    "SHA256": "3554DEFDDC2ED2B3CC1B4DC4AEC281D53380337C53424704EA5E8F0D32B70B6B"
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\XvX\\dot.png",

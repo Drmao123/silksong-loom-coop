@@ -760,4 +760,8 @@ foreach(LocalDressMode mode in Enum.GetValues(typeof(LocalDressMode)))
 Check(LocalDress.Blue(LocalDressMode.BlueTeammates,false,null) && LocalDress.Blue(LocalDressMode.BlueSelf,true,""), "native empty default skin aliases supported");
 Check(!LocalDress.Blue((LocalDressMode)99,true,"default") && !LocalDress.Blue((LocalDressMode)99,false,"default"), "unknown appearance mode safely retains original dress");
 Check(LocalDress.Blue(LocalDressMode.BlueTeammates,false,"default") && !LocalDress.Blue(LocalDressMode.Original,false,"default"), "two computers may render the same default peer differently without skin identity changes");
+Check(NativeBossFlow.CloverFinalEvent("Clover_10","Boss Scene","Scene End","Exit Memory"),"native Clover final scene event confirms completion before story exit");
+Check(!NativeBossFlow.CloverFinalEvent("Other","Boss Scene","Scene End","Exit Memory"),"other scenes cannot clear Clover");
+Check(!NativeBossFlow.CloverFinalEvent("Clover_10","Dancer A","Control","Exit Memory"),"individual dancer transition cannot clear Clover");
+Check(!NativeBossFlow.CloverFinalEvent("Clover_10","Boss Scene","Scene End","State 1"),"initial scene state cannot clear Clover");
 Console.WriteLine($"{passed} checks passed. No live Unity/Steam multiplayer was exercised.");
