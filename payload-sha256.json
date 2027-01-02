@@ -357,11 +357,11 @@
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\LoomCoop\\LoomCoop.Core.dll",
-    "SHA256": "6EF307BB26EDA4BEA45342A988695E225B6F4DC532C40C439699C6AADF18550E"
+    "SHA256": "591D0DED87BCBDD95565A8C1FF9B46BA3F0065D5F6636CE235999935A322184C"
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\LoomCoop\\LoomCoop.Experimental.dll",
-    "SHA256": "AF95E3CCA9019732AE66E94354C88761AE1AB6C0CC057790D0327002C19F0D78"
+    "SHA256": "9F56D09A19556BE9293EDDDA423ABDCCA05901D478314985D9192FEA6F0E9E5A"
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\silksong_modding-DataManager\\manifest.json",

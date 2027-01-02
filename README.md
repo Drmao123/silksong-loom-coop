@@ -2,6 +2,14 @@
 
 在《空洞骑士：丝之歌》的织忆圣所中，与 Steam 好友一起挑战雕像 Boss 和门内连战。整合适配由本仓库维护，原始模组归各自作者所有。
 
+## 原作与重要贡献
+
+**织忆圣所由 [passionsugar](https://github.com/passionsugar) 和原项目贡献者创作。** 原作项目为 [silksong-godhome](https://github.com/passionsugar/silksong-godhome)，本整合包使用 [0.28.4](https://github.com/passionsugar/silksong-godhome/releases/tag/v0.28.4)。
+
+passionsugar 还在本仓库的 [PR #1](https://github.com/Drmao123/silksong-loom-coop/pull/1) 中贡献了 0.28.4 适配、掉线后继续战斗及连战归队功能。对应源码采用 [MPL 2.0](LICENSES/Godhome-MPL-2.0.txt)，原作者的完整许可说明见 [Godhome-NOTICE](LICENSES/Godhome-NOTICE.md)。
+
+联机基础模组由 [XvX](https://space.bilibili.com/595413732) 创作，见 [原发布页](https://www.nexusmods.com/hollowknightsilksong/mods/90?tab=description)。各组件的许可和素材说明见 [第三方声明](THIRD-PARTY-NOTICES.md)。
+
 ## 一键安装
 
 1. 在 GitHub 页面点击 **Code → Download ZIP**，完整解压到游戏目录以外的普通文件夹。不要在压缩包内直接运行。
@@ -36,6 +44,10 @@
 - 每场 Boss 血量按该场实际参战人数计算。连战通关记录照常计入。有人在分出胜负前掉线的那一场按受过伤处理，整轮不计无伤。
 - 同一名队友连续两次归队加载失败后，本轮不再等待。连战开始后新加入房间的玩家仍需等下一轮。
 - **房主掉线仍会结束本场或本轮。** Boss、连战进度和记录都由房主保存，无法转移给队友。
+
+## 验证情况
+
+已使用本机 Steam 游戏程序集重新编译适配插件，570 项离线检查通过。Windows PowerShell 5.1 下的模拟安装、从 0.3.9.2 升级、旧人物迁移和卸载检查通过。多人联机和掉线归队仍需实机验证。
 
 ## 原作者、许可与致谢
 
