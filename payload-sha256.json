@@ -89,7 +89,7 @@
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\Godhome\\data\\bosses.json",
-    "SHA256": "AE70AAD0BBF85332FCE48927F47F42A89AEB1967F355939C4F314A5D122E0D0D"
+    "SHA256": "317CF7B3C8327C4E8A3A7F3A0D19C044710AB260CAD43F6EE4BD61146760F08D"
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\Godhome\\data\\hk1.json",
@@ -101,7 +101,7 @@
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\Godhome\\data\\pantheons.json",
-    "SHA256": "E68EA0217058827AE620C1F5E87EDAF2E30140A58B1039E7D09CA1D26C6BF084"
+    "SHA256": "82D5964624AF7C7CA7DC7618DB51A6F641C3779036C56D1E076BFB202C801817"
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\Godhome\\data\\statues.json",
@@ -109,15 +109,15 @@
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\Godhome\\Godhome.dll",
-    "SHA256": "DC19C1C2ED245112E2EDEBD261ED42D70531B3D8F2A57DA80F849A61D24D00B9"
+    "SHA256": "349A8963C88491ECF6AE307D6169A8BF079EE1FD7CD46DE8CA9EFA31B177214C"
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\Godhome\\languages\\en.json",
-    "SHA256": "CE0B46462232A8C95A72801DC3FAB8A143977503B98461EF46CC73D8F3BA0C29"
+    "SHA256": "482100A0C3D551D6C6446976884CA66D7C5BD96C5BEB1851FE504424BD716312"
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\Godhome\\languages\\zh.json",
-    "SHA256": "19AD06D0C7219280446E5EEBCCA91554953A8006B19016966A8C68D03286DA5A"
+    "SHA256": "C5FD0D1AA89D1FEF3A47F0165EAACC094F45D9162ACEA80827CDF501CBCC1456"
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\Godhome\\statues\\display-bell-beast.png",
@@ -340,12 +340,16 @@
     "SHA256": "D1E0D5D5732EA84DA546EE19347CE553BFF70BE13321D8E322DF050197F5D53E"
   },
   {
+    "RelativePath": "payload\\BepInEx\\plugins\\Godhome\\music\\godhome.mp3",
+    "SHA256": "1943C66761797EEC546FBE3240155EBFDB29D6412B474DEC86D782FB0B6F3688"
+  },
+  {
     "RelativePath": "payload\\BepInEx\\plugins\\LoomCoop\\LoomCoop.Core.dll",
     "SHA256": "A06B553D5BC7C7273F59E1C761D86F7DDD92DDCD8D76A63C3C2CB043B44AF771"
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\LoomCoop\\LoomCoop.Experimental.dll",
-    "SHA256": "F16812632AEC0F03E4D705385663E646810E75C10597825A4E2BC5E7BBB77948"
+    "SHA256": "8F6463FE25E89DF5679DE192221B1D0614E5F34709F2DFE64AB765F532A39076"
   },
   {
     "RelativePath": "payload\\BepInEx\\plugins\\silksong_modding-DataManager\\languages\\en.json",
