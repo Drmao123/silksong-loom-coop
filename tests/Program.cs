@@ -735,4 +735,20 @@ string pending=Guid.NewGuid().ToString("N");requests.Add(pending,1,"moss_mother"
 Check(!requests.Add(Guid.NewGuid().ToString("N"),1,"moss_mother",0,20),"one pending request per guest");
 Check(requests.Take(pending,26.99)?.Tier==2 && requests.Take(pending,26.99)==null,"approval preserves tier and consumes request once");
 Check(BossCompatibility.GeometryPath("last_judge","Chain/End Anchor") && !BossCompatibility.GeometryPath("last_judge","Chain/../Last Judge"),"judge chain anchor synchronized with path confinement");
+Check(!NativeBossFlow.CloverTerminal("End", 1), "Clover first dancer death does not end the battle");
+Check(!NativeBossFlow.CloverTerminal("Death Pause", 2), "Clover intermediate animation cannot prove victory even with two deaths counted");
+Check(!NativeBossFlow.CloverTerminal("", 0), "missing Clover master never implies victory");
+foreach(int count in new[]{1,2,3,4})
+{
+    ulong[] players=Enumerable.Range(1,count).Select(i=>(ulong)i).ToArray();
+    var cloverRun=new RunBarrier(Guid.NewGuid().ToString("N"),players,12);
+    string cloverAttempt=Guid.NewGuid().ToString("N");
+    Check(cloverRun.StartStage(0,cloverAttempt) && !cloverRun.SealStage(), $"{count}p Clover story exit alone cannot clear a gauntlet stage");
+    Check(NativeBossFlow.CloverTerminal("End",2), $"{count}p Clover true native ending is recognized");
+    foreach(ulong player in players.Take(count-1))cloverRun.Won(player,cloverAttempt,false,false);
+    Check(!cloverRun.SealStage(), $"{count}p Clover ending waits for final participant receipt");
+    cloverRun.Won(players.Last(),cloverAttempt,true,false);
+    Check(cloverRun.SealStage() && cloverRun.Completed==1 && cloverRun.Damaged, $"{count}p Clover ending commits once with a damaged or downed host");
+    Check(!cloverRun.SealStage() && cloverRun.StartStage(1,Guid.NewGuid().ToString("N")), $"{count}p Clover gauntlet can continue to the next boss without duplicate completion");
+}
 Console.WriteLine($"{passed} checks passed. No live Unity/Steam multiplayer was exercised.");

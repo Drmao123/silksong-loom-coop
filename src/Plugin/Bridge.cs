@@ -20,7 +20,7 @@ namespace LoomCoop;
 [BepInDependency("local.silksong.godhome")]
 public sealed partial class Bridge : BaseUnityPlugin
 {
-    public const string Id = "local.loomcoop.experimental", Version = "0.4.3";
+    public const string Id = "local.loomcoop.experimental", Version = "0.4.4";
     internal static Bridge Self = null!;
     internal const string Marker = "loomcoop-prototype-v2";
     private const string ProfileMarker = "LoomCoop-test-profile.txt";
@@ -133,7 +133,7 @@ public sealed partial class Bridge : BaseUnityPlugin
             PatchCageDecisions();
             PatchMother();
             PatchPhaseHealth();
-            PatchRoomSettings(); PatchRequestAndStats();
+            PatchRoomSettings(); PatchRequestAndStats(); PatchDeathAndEffects();
             Patch("SilksongMultiplayer.Patch_ChaseObjectGround", "Prefix", nameof(AllowDistanceRedirect));
             Patch("HutongGames.PlayMaker.Actions.GetHeroCStateEvent", "OnEnter", nameof(ConchTeamDeathCheck));
             Patch("HutongGames.PlayMaker.Actions.ApplyMusicCue", "OnEnter", nameof(NativeAudioAction));
@@ -181,7 +181,7 @@ public sealed partial class Bridge : BaseUnityPlugin
             Logger.LogInfo("Loom Coop " + Version + " active in independent test profile; participants=dynamic(1-200); simulation=" + localHarness);
         }
         catch (Exception e)
-        { harmony.UnpatchSelf(); runtimeAllowed = false; Logger.LogError(e); }
+        { harmony.UnpatchSelf(); RestoreNativeKnockPatch(); runtimeAllowed = false; Logger.LogError(e); }
     }
     private void Patch(string type, string name, string? prefix = null, string? postfix = null, Type[]? args = null)
     {
@@ -201,7 +201,7 @@ public sealed partial class Bridge : BaseUnityPlugin
     private static void SessionStart(object[] __args)
     {
         Self.quittingToMenu = false;
-        Self.ResetPresence(); Self.bossRequests.Clear(); Self.selectedBossRequest=0;
+        Self.ResetPresence(); Self.lobbyRecoveryPending=false; Self.bossRequests.Clear(); Self.selectedBossRequest=0;
         Self.ResetRound();
         Self.loadingCoop = ((JObject)__args[2]).Value<bool?>("bossRushMode") == true;
         Self.worldKey = (string)__args[5];
@@ -233,7 +233,7 @@ public sealed partial class Bridge : BaseUnityPlugin
         Self.ReleaseArena();
         if (Self.loadingCoop && Self.oldRecords != null) Set(Prop("Godhome.GodhomePlugin", "Instance")!, "SaveData", Self.oldRecords);
         Self.CloseCocoonChat();
-        Self.loadingCoop = false; Self.recordStore = null; Self.runRecordStore = null; Self.retainedRecords = null; Self.ResetRound(); Self.ResetPresence(); Self.bossRequests.Clear(); Self.selectedBossRequest=0;
+        Self.loadingCoop = false; Self.recordStore = null; Self.runRecordStore = null; Self.retainedRecords = null; Self.ResetRound(); Self.ResetPresence(); Self.lobbyRecoveryPending=false; Self.bossRequests.Clear(); Self.selectedBossRequest=0;
     }
     private void RebuildRecords()
     {
@@ -267,6 +267,6 @@ public sealed partial class Bridge : BaseUnityPlugin
     }
     private void OnDestroy()
     {
-        CloseCocoonChat(); ClearRealtimeMenu(); ReleaseIntro(); ReleaseArena(); ClearArenaGeometry(); ClearEffigy(); ClearCloverVisibility(); ClearMother(); ResetPresence(); harmony?.UnpatchSelf();
+        CloseCocoonChat(); ClearRealtimeMenu(); ReleaseIntro(); ReleaseArena(); ClearArenaGeometry(); ClearEffigy(); ClearCloverVisibility(); ClearMother(); ResetPresence(); harmony?.UnpatchSelf(); RestoreNativeKnockPatch();
     }
 }
