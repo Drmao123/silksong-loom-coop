@@ -1,7 +1,7 @@
 {
-  "version": "0.2.4",
-  "filename": "LoomCoop-0.2.4-hotfix.zip",
-  "kind": "hotfix",
-  "sha256": "F1A6E26791D77E59E26CCA00B09FF9287ABC1DEB18808F4FB530FC0927D09367",
-  "size": 49226
+  "version": "0.2.5",
+  "filename": "LoomCoop-0.2.5-complete.zip",
+  "kind": "complete",
+  "sha256": "1F95D8A057E746A88DFBCB0E7F8AE9E4D2E4F3BF1D47FAA2929AC06CE04C610B",
+  "size": 66435320
 }

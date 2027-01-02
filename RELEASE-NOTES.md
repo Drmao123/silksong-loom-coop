@@ -1,52 +1,98 @@
-# 联机织忆圣所 0.2.4 测试补丁
+# 联机织忆圣所 0.2.5：测试者 / agent 安装说明
 
-供已经安装完整测试副本、当前使用 0.2.2 或 0.2.3 的玩家及其 agent 更新。两端都必须更新。仅用于独立测试副本，保持双人测试设置，没有新增单人模式。本包包含两份适配 DLL，原来的 XvX 0.17.1、Godhome 0.23.0 和前置继续保留。
+本版支持在同一套联机圣所世界中，由 1、2、3 名真实玩家开战，不再要求固定人数。按每场开始时的实际参战人数确定 Boss 血量。包含 0.2.4 的断线返回和原初罪者开场修复。
 
-## 修复内容
+**门后 Boss 连战尚未接入，本版仍只支持手办房挑战。不要把“可以走到门前”当作连战已支持。** 两端多人效果仍需真实玩家复测；自动检查不能代替联机验收。
 
-1. 断线返回：取消挑战后，房主自己回到大厅，并收到仍在线队员的返回确认，即可结束旧场返回流程，不再等待已离线队员。已经确认的胜利结果不因返回时掉线而改写；未通关的取消场次不增加通关次数。下一场仍要求完整人数，不会自动变成单人。
-2. 退出再加入：每次进入世界使用新的会话标识。队友重进会使未结束的旧场取消；新玩家的大厅握手可确认已经返回。房主在大厅结束旧场后，不必退出世界才能重新开战。返回确认超时但实际已到大厅时，会恢复大厅状态；真实本地场景切换故障仍会报错。
-3. 原初罪者开场：客机神龛的 `Shoot Down` 依赖本地 Boss 坐标低于阈值才进入 `Intro Land`；联机位置插值可能错过该阈值，留下输入锁、无敌和隐藏 HUD。现在由房主发送本场的落地和开场结束确认，客机在对应等待状态触发原生 `LAND` 事件，执行原来的解除无敌和后续清理。不会通过全局清空输入锁或强改无敌标志来脱困。
-4. 合法加载、返回和该开场等待期间，暂停 XvX 的自动十秒脱困与 F5 脱困，避免提前删除剧情输入锁。完成房主确认和客机原生清理后恢复操作和 HUD；开场超过 90 秒仍未同步成功会请求取消本场。其他正常战斗中的脱困功能继续保留。
-5. 修复退回标题时性能日志访问已销毁 GameManager 的异常。
+## 下载哪个包
 
-开场里仍会有原版剧情限制操作和无敌的阶段；需要复测的是：动画结束后双方均能正常操作、受伤，HUD 回来，不出现仍可操作却长时间无敌的残留。
+向房主获取下面两个 ZIP 中适合自己的一个，下载到本地并完整解压，不要在压缩包里直接运行脚本。这里没有公共网盘地址；房主需要把 ZIP 文件发给测试者，测试者不能通过房主电脑的本地路径下载。
 
-## agent 安装步骤
+| 情况 | 需要的文件 |
+|---|---|
+| 没装过模组，或还没有独立测试副本 | `LoomCoop-0.2.5-complete.zip`，含 BepInEx、XvX 0.17.1、Godhome 0.23.0 和原配套前置 |
+| 已用旧完整包建立独立副本，适配版本 0.2.1～0.2.4 | `LoomCoop-0.2.5-hotfix.zip`，只更新适配插件和测试校验脚本 |
 
-1. 两端都关闭游戏。保留故障日志后解压本包。确认目标是此前建立的独立测试副本：根目录有 `LoomCoop-test-profile.txt`、`Verify-TestCopy.ps1`、`Launch-Test.ps1`。不能指定正式 Steam 游戏。
-2. 在本包目录运行，替换为玩家实际测试目录：
+完整包不包含游戏本体、Steam 账号、玩家存档或他人的世界记录。测试者应使用自己的 Steam 游戏，且游戏构建必须与房主一致；安装脚本会检查版本。所有参战者都应升级到 0.2.5，不混用旧版。
+
+## 首次安装：使用完整包
+
+1. 关闭丝之歌。保留自己的正式 Steam 安装，选一个不存在的新目录作为测试副本，预留约一份游戏本体所需的空间。不要选 Steam 游戏原目录、现有测试副本或链接/联接目录。
+2. 在解压后的完整包目录打开 PowerShell，按自己电脑的实际位置替换下面两条路径：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-TestCopy.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Hollow Knight Silksong' -TargetDir 'D:\Silksong-LoomCoop-Test-025' -WhatIf
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-TestCopy.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Hollow Knight Silksong' -TargetDir 'D:\Silksong-LoomCoop-Test-025'
+```
+
+脚本验证游戏/包哈希后复制基础游戏并安装模组，不改源游戏，不导入源目录的 MelonLoader、Mods 或其他旧模组。目标已经存在时会拒绝，不能强行覆盖。出现版本不一致或哈希失败时保留报错，先解决问题，不绕过检查。
+
+3. 保持自己的 Steam 在线。在新测试目录运行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'D:\Silksong-LoomCoop-Test-025\Launch-Test.ps1'
+```
+
+每次从这个脚本启动：它先校验测试副本并备份系统存档，再启动对应测试游戏。不要改用 Steam 的“开始游戏”按钮，以免启动正式安装。
+
+## 已有测试副本：使用更新包
+
+两端先关闭游戏。确认目标根目录有 `LoomCoop-test-profile.txt`、`installed-sha256.json`、`Verify-TestCopy.ps1`、`Launch-Test.ps1`，然后在解压后的更新包目录运行：
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Apply-Hotfix.ps1 -TestDir 'D:\Silksong-LoomCoop-Test' -WhatIf
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Apply-Hotfix.ps1 -TestDir 'D:\Silksong-LoomCoop-Test'
 ```
 
-脚本先验证副本和已知旧版 DLL，再备份系统存档、原适配 DLL、世界记录、日志及安装清单到副本 `LoomCoopTestData\hotfix-backup-时间`。只替换两份适配 DLL 并更新清单；安装失败时尝试恢复旧 DLL 和清单。配置和玩家数据不覆盖。未知文件或哈希失败时，保留原文排查，不跳过校验。
+脚本核对旧版和新文件，备份系统存档、旧适配 DLL、配置、校验脚本、安装清单、日志和世界记录到测试目录 `LoomCoopTestData\hotfix-backup-时间`，再替换两份适配 DLL、更新清单及 `Verify-TestCopy.ps1`。发生安装错误时尝试回滚。不会删除已有世界，也不会把房主存档覆盖到客机。
 
-3. 使用测试副本的 `Launch-Test.ps1` 启动。核对日志：`Loom Coop 0.2.4 active ... participants=2; simulation=False`。界面显示 `0.2.4 · 2 人测试`。保持 `LocalFlowSimulation=false`、`AutoFlowSimulation=false`，不启用模拟胜利、调试无敌或秒杀。
-4. 更新后双方重新进入同一个原圣所世界，等待大厅握手后由房主选择 Boss。不要在 0.2.3 与 0.2.4 之间混测，不必新建世界或删除通关记录。
+更新完成后仍使用该副本的 `Launch-Test.ps1` 启动。旧配置里的 `RequiredPlayers = 2` 即使保留也不再生效，不需要手动改成 1。
 
-如需回退：两端关闭游戏后，用安装日志显示的同一个备份目录恢复其中 `LoomCoop` 下两份 DLL 和 `installed-sha256.json`，再运行副本 `Verify-TestCopy.ps1`。回退插件本身不要求覆盖存档或世界记录。
+## 启动检查与进入同一世界
 
-## 按顺序复测
+- 游戏多人菜单/圣所提示应显示 `0.2.5`、`1～3 人，自适应人数`。
+- `BepInEx\LogOutput.log` 应出现 `participants=dynamic(1-3); simulation=False`，没有适配插件加载异常。
+- 配置必须保持 `EnableExperimentalRuntime=true`、`LocalFlowSimulation=false`、`AutoFlowSimulation=false`。不要打开模拟队友、自动判胜、调试秒杀或无敌来验证真实通关。
+- 新房主在多人菜单勾选“下一次新建世界使用织忆圣所模式”后创建世界；已有联机圣所世界可直接继续，无需重建。客机加入房主的同一房间和世界，等待同版本握手，再由房主选择 Boss/难度。
+- 只有房主一人也可开始真实挑战；两人/三人在场则等待本场所有参战者加载完成。房主控制 Boss 血量和判胜，原世界记录继续保留。
 
-| 场景 | 操作 | 预期 |
-|---|---|---|
-| 基本开战 | 双方进入苔藓之母素织，轮流普攻 | 双方能进场，客机命中反馈和回丝正常 |
-| 战斗中离开 | 客机退出世界，房主留在游戏 | 本场取消，房主返回大厅，取消场次不增加通关 |
-| 原房间重进 | 客机加入同一世界，双方等待握手，再选苔藓之母 | 房主不退出世界也能再次进场；仍须两人齐全 |
-| 原初罪者 | 双方开战，等待完整开场，不按 F5 | 客机不长期停在神龛等待；开场后可操作，HUD 可见，无永久无敌 |
-| 再战原初罪者 | 返回后在同一房间再打一场 | 不复用上一场开场状态，不出现旧场锁或重复事件 |
-| 正常通关 | 正常击杀并返回大厅 | 双方相同难度通关仅增加一次，最好用时一致 |
-| 保存验证 | 正常退出再启动，加入同一世界 | 双方通关统计和最好用时保留 |
+## 血量配置
 
-原初罪者的诊断标记：房主 `INTRO host: landed=True`、随后 `finished=True`；客机如果曾等待落地，会有 `authoritative LAND delivered`，完成后有 `native shrine cleanup complete; invincible=False; godhomeLocks=False`。客机本来就完成落地时不需要补发 LAND。诊断中的 `HUD restore requested` 是调用记录，最终显示仍应看画面。
+关闭游戏后，在**房主测试副本** `BepInEx\config\local.loomcoop.experimental.cfg` 的 `[Cooperation]` 下设置：
 
-若未通过，先分别运行 `Collect-Diagnostics.ps1 -TestDir '实际测试目录'` 保留两端日志，再重启。说明 Boss、难度、离开/加入顺序、卡住方和最后画面。脚本只生成本地诊断 ZIP，不上传，也不打包存档。分享前检查日志内容。
+```ini
+BossHpOnePlayer = 1
+BossHpTwoPlayers = 1.5
+BossHpThreePlayers = 2
+```
 
-## 已验证及边界
+分别为单人、双人、三人相对基础血量的倍率。默认原初罪者为 1300 / 1950 / 2600；其他 Boss 按各自基础血量计算。允许 1～20，且人数增加时倍率不能降低。非整数血量向上取整。客机服从房主本场发送的倍率，不要求复制房主整份配置。
 
-详见 `validation.txt` 和 `core-tests.txt`。本地流程检查覆盖双人/三人返回逻辑、完整人数限制、旧场消息、开场里程碑、通关去重和持久化。游戏运行时另做 PlayMaker 状态机检查。该补丁的远程双人重进、原初罪者完整剧情与三人网络战斗需要真实玩家按上表验收，不能以模拟检查代替。
+每场开战时锁定参战者和倍率；中途新加入的玩家先在大厅等待，下一场一起参加，不会让打到一半的 Boss 突然回血。参战者掉线仍取消本场并安全返回，再按新人数重新挑战。当前最多支持三名参战者。
 
-房主迁移、战斗中直接补位仍不支持；掉线会取消本场并回大厅，再重新发起挑战。其他模组的全面兼容性仍未覆盖。
+插件修改实际 `hp/initHp`，并关闭本场 XvX 原有的额外伤害折算，避免重复放大。基础回复量/回复上限同步缩放。复杂 Boss 的脚本直接改血、阶段血线和特殊回血仍需实测，不宣称所有 Boss 的阶段机制都已验收。
+
+## 推荐测试顺序
+
+1. 一个人：苔藓之母素织 → 进入战场 → 取消返回 → 再次进入，确认无需第二人。
+2. 两个人：同场加载，交替普攻，确认客机命中与回丝；日志 `PARTY HP` 应显示 `players=2; factor=1.5`（默认配置）。
+3. 三个人可用时复测同样流程，默认 `players=3; factor=2`。
+4. 战斗中客机退出，房主安全回大厅；重进后房主不退出世界也能再次开战。
+5. 原初罪者等待完整开场，不按 F5；结束后两端操作/HUD/受伤正常。
+6. 正常击杀返回，只增加一次通关，重启同一世界后次数和最好用时保留。记录每项通过、失败或未测。
+
+## 出错与回退
+
+先保留日志再重启。在解压后的完整包或更新包目录运行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-Diagnostics.ps1 -TestDir 'D:\Silksong-LoomCoop-Test'
+```
+
+该脚本生成本地诊断 ZIP，不上传、不包含存档。分享前检查日志内容，并说明 Boss、难度、谁是房主、人数、操作顺序及卡住画面。不要直接发 Steam 登录信息或整份存档。
+
+更新回退：关闭游戏，用同一次 `hotfix-backup-时间` 中的 `LoomCoop` 两份 DLL、`installed-sha256.json`、`Verify-TestCopy.ps1` 恢复到对应位置，再运行恢复后的校验脚本。不要随意覆盖世界记录；插件回退通常不要求回退玩家数据。
+
+已进行单人挑战后，旧 0.2.4 可能无法读取新增的一人场次回执；这时先完整保留 0.2.5 的世界记录，让 agent 处理兼容后再回退，不能直接删除新记录。
+
+本版核心自动检查 171 项通过。运行时、安装验证及仍未验证的范围见 `validation.txt`。门后连战仍在后续开发，本包不包含该功能。
