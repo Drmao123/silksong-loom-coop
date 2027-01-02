@@ -1,7 +1,7 @@
 {
-  "version": "0.2.0",
-  "filename": "LoomCoop-0.2.0-two-player-test.zip",
-  "kind": "test",
-  "sha256": "56A2DA9F5A915128736B1532709E885D71B8EB1D39A710618A182A9E533172CC",
-  "size": 32866
+  "version": "0.2.1",
+  "filename": "LoomCoop-0.2.1-complete.zip",
+  "kind": "complete",
+  "sha256": "E0313366629D9F0FC4D65DA8D05029E2381555FA801BB77948209D4FE970F5D0",
+  "size": 66417834
 }
