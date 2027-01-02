@@ -1,6 +1,14 @@
-﻿# 联机织忆圣所 0.3.7 测试包
+﻿# 联机织忆圣所 0.3.8：战斗卡顿修补
 
-本轮修复多人阶段血量比例、全灭回大厅后远端残留化茧，以及化茧/复活次数用尽不能聊天，保留0.3.6及此前修正。完整包含 BepInEx 5.4.23.3、XvX 0.17.1、Godhome 0.23.0、原依赖和 LoomCoop 0.3.7；不含游戏本体、存档、世界或账号。所有玩家必须更新同一份 0.3.7，更新后重新建房。
+0.3.7 新增的倒地聊天适配错误地查找 `SilksongMultiplayer.RuntimeFeedbackUI`，实际类型位于全局命名空间。主机日志及 Player.log 已确认反复 TypeLoadException。0.3.8 用正确的直接类型引用，并在启动时绑定、验证内部菜单/房间 getter；仅真的倒地时才执行兼容判断，避免普通攻击期间原聊天暂不可用也进入额外路径。保留警告与异常日志，不通过屏蔽错误来掩盖问题。
+
+458 项离线检查、Release 编译及原生启动检查通过；正确的全局类型和缓存 getter 已实际读取验证。双人卡顿改善仍待复测。此次修正针对已确认的异常开销；不能据此保证消除所有网络、资源加载或内存回收尖峰。更新后在同一个 Boss 连打数轮，遇到卡顿注明时间并保留两端日志。
+
+所有人安装 0.3.8 后重新建房。已安装玩家用 hotfix，新玩家用 complete；原房间血量设置、世界、记录保留。正式 Steam 本体不改。以下是安装步骤和保留的阶段血量、化茧/聊天修复说明。
+
+# 联机织忆圣所 0.3.8 测试包
+
+本轮修复多人阶段血量比例、全灭回大厅后远端残留化茧，以及化茧/复活次数用尽不能聊天，保留0.3.6及此前修正。完整包含 BepInEx 5.4.23.3、XvX 0.17.1、Godhome 0.23.0、原依赖和 LoomCoop 0.3.8；不含游戏本体、存档、世界或账号。所有玩家必须更新同一份 0.3.8，更新后重新建房。
 
 ## 本轮化茧与聊天修正
 
@@ -56,7 +64,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-TestCopy.ps1 -
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-TestCopy.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Hollow Knight Silksong' -TargetDir 'D:\Silksong-LoomCoop-Test'
 ```
 
-4. 各自使用自己的 Steam 账号在线，通过测试目录 `Launch-Test.ps1` 启动。日志应有 `Loom Coop 0.3.7 active`、`participants=dynamic(1-3)`、`simulation=False`，适配插件没有加载异常。双方重新建房，勿混用 0.3.5。
+4. 各自使用自己的 Steam 账号在线，通过测试目录 `Launch-Test.ps1` 启动。日志应有 `Loom Coop 0.3.8 active`、`participants=dynamic(1-3)`、`simulation=False`，适配插件没有加载异常。双方重新建房，勿混用 0.3.5。
 
 ## 复测
 
@@ -65,3 +73,4 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-TestCopy.ps1 -
 再同版双人打丝母，重点观察移动/转身、连续命中、阶段切换及投技结束时是否短暂消失，检查双方位置/朝向及碰撞是否对齐。遇到异常先保留两端 `BepInEx/LogOutput.log` 与系统存档目录 `Player.log`，注明录像时间点，不按 F5 掩盖现场，再取消本场返回大厅。
 
 正式 Steam 目录不改动；世界及记录在独立副本 `LoomCoopTestData`。本包不自动进行卡顿采样或战斗模拟。
+
