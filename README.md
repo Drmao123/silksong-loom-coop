@@ -1,4 +1,4 @@
-# 联机织忆圣所 · LoomCoop 0.4.5
+# 联机织忆圣所 · LoomCoop 0.4.6
 
 在《空洞骑士：丝之歌》的织忆圣所中，与 Steam 好友一起挑战雕像 Boss 和门内连战。整合适配由本仓库维护，各原始模组归各自作者所有。
 
@@ -13,6 +13,10 @@
 无需预先安装 BepInEx、织忆圣所、XvX 联机模组或皮肤模组。安装器只支持 Windows Steam 版及通过 `game-version.json` 校验的游戏构建。找不到时可从 Steam 的 **丝之歌 → 属性 → 已安装文件 → 浏览** 获取本体目录并按提示填写。遇到版本不匹配请停止安装并保留报错。
 
 直接下载仓库时也可以用 **Code → Download ZIP**，完整解压后运行 Install.bat。脚本会校验并展开 `distribution` 中的分卷。不要在压缩包内运行。
+
+## 0.4.6 圣所更新与战斗音乐
+
+织忆圣所更新到 0.28.5，并附带神居战斗音乐。在游戏的“声音”设置里选“神居”“全部”或“原版”，只影响自己。选“全部”时，连战中的音乐会一直接着放，遇到有专属曲的 Boss 或休息点才换。
 
 ## 0.4.5 新增本机皮肤视角
 
@@ -36,12 +40,14 @@
 
 ## 存档与卸载
 
-- 支持从 0.4.0–0.4.4 升级。安装前自动备份，并保留首次安装的卸载备份。重复安装会校验当前文件。
+- 支持从 0.4.0–0.4.5 升级。安装前自动备份，并保留首次安装的卸载备份。重复安装会校验当前文件。
 - 关闭游戏后运行 **Uninstall.bat** 可恢复首次安装前的模组环境。当前存档和圣所世界保留。
 - 请保留 `Backups`。分享时使用原始 Release ZIP，安装后的文件夹可能包含私人存档和日志。
 - 发生问题时，请分别保存两端的 `BepInEx/LogOutput.log` 与游戏 `Player.log`。公开日志前请移除个人信息。
 
 ## 验证与历史版本
+
+0.4.6 只更新织忆圣所、补上战斗音乐并调整升级脚本，联机适配代码除版本号外没有改动。621 项离线检查通过，模拟目录中的安装、升级、回滚和卸载通过。尚未进游戏实测。
 
 0.4.5 编译无警告和错误，621 项离线检查通过，PowerShell 5.1 安装、升级、卸载和回滚测试通过。本机已检查皮肤菜单、着色器及蓝裙显示。双方独立视角和多人实战仍需联机验收，详见 [VALIDATION.md](VALIDATION.md)。
 
@@ -49,7 +55,7 @@
 
 ## 原作与许可
 
-- **织忆圣所** 由 [passionsugar](https://github.com/passionsugar) 和贡献者创作。本包使用 [silksong-godhome 0.28.4](https://github.com/passionsugar/silksong-godhome/releases/tag/v0.28.4)。passionsugar 在本仓库的 [PR #1](https://github.com/Drmao123/silksong-loom-coop/pull/1) 中贡献了适配和归队功能。许可见 [Godhome-NOTICE](LICENSES/Godhome-NOTICE.md) 和 [MPL 2.0](LICENSES/Godhome-MPL-2.0.txt)。
+- **织忆圣所** 由 [passionsugar](https://github.com/passionsugar) 和贡献者创作。本包使用 [silksong-godhome 0.28.5](https://github.com/passionsugar/silksong-godhome/releases/tag/v0.28.5)，包括其中的神居战斗音乐。passionsugar 在本仓库的 [PR #1](https://github.com/Drmao123/silksong-loom-coop/pull/1) 中贡献了适配和归队功能。许可见 [Godhome-NOTICE](LICENSES/Godhome-NOTICE.md) 和 [MPL 2.0](LICENSES/Godhome-MPL-2.0.txt)。
 - **XvX 联机模组** 由 [XvX](https://space.bilibili.com/595413732) 创作，见 [原发布页](https://www.nexusmods.com/hollowknightsilksong/mods/90?tab=description)。原始文件保持不变，适配通过独立插件完成。
 - **SilksongWardrobe** 由 [Zmarfan](https://github.com/Zmarfan/SilksongWardrobe) 创作。本包使用其分层贴图、着色器和换色方式，按玩家绘制对象适配。上游提交与许可说明见 [第三方声明](THIRD-PARTY-NOTICES.md) 和 [原 README](LICENSES/SilksongWardrobe-README.md)。该提交没有单独的 LICENSE 文件。
 - 本仓库的适配源码和安装脚本采用 [MIT](LICENSE)。第三方组件适用各自条件。BepInEx 等依赖的许可和素材说明见 [第三方声明](THIRD-PARTY-NOTICES.md)。

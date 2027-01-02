@@ -2,9 +2,9 @@
 
 ## 织忆圣所
 
-作者为 passionsugar，项目为 [silksong-godhome](https://github.com/passionsugar/silksong-godhome)。署名：silksong-godhome by passionsugar and contributors。整合包使用 [0.28.4 官方发布](https://github.com/passionsugar/silksong-godhome/releases/tag/v0.28.4)的原版插件、语言、数据和石像图文件，未作修改。该版本的源码和数据采用 MPL 2.0 许可，全文见 [LICENSES/Godhome-MPL-2.0.txt](LICENSES/Godhome-MPL-2.0.txt)，对应源码见 [v0.28.4](https://github.com/passionsugar/silksong-godhome/tree/v0.28.4)。0.28.3 及更早版本的 MIT 声明见 [LICENSES/Godhome-MIT.txt](LICENSES/Godhome-MIT.txt)。
+作者为 passionsugar，项目为 [silksong-godhome](https://github.com/passionsugar/silksong-godhome)。署名：silksong-godhome by passionsugar and contributors。整合包使用 [0.28.5 官方发布](https://github.com/passionsugar/silksong-godhome/releases/tag/v0.28.5)的原版插件、语言、数据、石像图和神居战斗音乐文件，未作修改。该版本的源码和数据采用 MPL 2.0 许可，全文见 [LICENSES/Godhome-MPL-2.0.txt](LICENSES/Godhome-MPL-2.0.txt)，对应源码见 [v0.28.5](https://github.com/passionsugar/silksong-godhome/tree/v0.28.5)。0.28.3 及更早版本的 MIT 声明见 [LICENSES/Godhome-MIT.txt](LICENSES/Godhome-MIT.txt)。
 
-石像图由原作者依照《丝之歌》的 Boss 原画重画，原画归 Team Cherry 所有，不在上述许可范围内，详见 [LICENSES/Godhome-NOTICE.md](LICENSES/Godhome-NOTICE.md)。神居战斗音乐没有包含在本包中。
+石像图由原作者依照《丝之歌》的 Boss 原画重画，原画归 Team Cherry 所有，不在上述许可范围内，详见 [LICENSES/Godhome-NOTICE.md](LICENSES/Godhome-NOTICE.md)。神居战斗音乐 `music/godhome.mp3` 由 passionsugar 使用 Suno 生成，不是游戏原声，许可与代码相同，说明见同一文件。
 
 ## XvX 联机模组
 

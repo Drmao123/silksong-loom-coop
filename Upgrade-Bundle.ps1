@@ -5,9 +5,10 @@ function Upgrade-InstalledBundle([string]$Game,[string]$Package,[string]$Backup,
  $manifestPath=Join-Path $Game 'installed-sha256.json'
  $manifest=Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
  $entries=Get-Content -LiteralPath (Join-Path $Package 'upgrade-hashes.json') -Raw -Encoding UTF8 | ConvertFrom-Json
- # OldHash maps a source version to its file hash. Rows without one are new files.
- $replaced=@($entries | Where-Object {$_.OldHash})
- $added=@($entries | Where-Object {!$_.OldHash})
+ # OldHash maps a source version to its file hash. A version that is missing
+ # there did not install the file, so the file is new for that upgrade.
+ $replaced=@($entries | Where-Object {$_.OldHash.($State.Version)})
+ $added=@($entries | Where-Object {!$_.OldHash.($State.Version)})
  $previous=Join-Path $Backup 'upgrade-original'
  New-Item -ItemType Directory -Path $previous | Out-Null
  foreach($name in @('LoomCoop-Steam-install.json','installed-sha256.json')){
@@ -30,11 +31,14 @@ function Upgrade-InstalledBundle([string]$Game,[string]$Package,[string]$Backup,
   foreach($entry in $added){
    $target=SafePath $Game $entry.RelativePath
    NoLinks $target
-   if(Test-Path -LiteralPath $target){throw ('Unexpected existing file: '+$entry.RelativePath)}
-   New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
-   $created+=$target
-   Copy-Item -LiteralPath (SafePath $Package ('payload\'+$entry.RelativePath)) -Destination $target
    $row=[pscustomobject]@{RelativePath=$entry.RelativePath;SHA256=@($Payload | Where-Object RelativePath -eq ('payload\'+$entry.RelativePath))[0].SHA256}
+   if(Test-Path -LiteralPath $target){
+    if((FileHash $target) -ne $row.SHA256){throw ('Unexpected existing file: '+$entry.RelativePath)}
+   }else{
+    New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
+    $created+=$target
+    Copy-Item -LiteralPath (SafePath $Package ('payload\'+$entry.RelativePath)) -Destination $target
+   }
    $State.InstalledFiles=@($State.InstalledFiles)+$row
    $manifest=@($manifest)+$row
   }
@@ -52,7 +56,7 @@ function Upgrade-InstalledBundle([string]$Game,[string]$Package,[string]$Backup,
   $journal.Status='Installed';JsonFile $journal (Join-Path $Backup 'upgrade-transaction.json')
  }catch{
   $failure=$_
-  # Only paths this run created, all verified absent beforehand. An empty new folder is harmless.
+  # Only paths this run created, all absent beforehand. An empty new folder is harmless.
   foreach($target in $created){if(Test-Path -LiteralPath $target){Remove-Item -LiteralPath $target -Force}}
   foreach($entry in $replaced){Copy-Item -LiteralPath (SafePath $previous $entry.RelativePath) -Destination (SafePath $Game $entry.RelativePath) -Force}
   foreach($name in @('LoomCoop-Steam-install.json','installed-sha256.json')){Copy-Item -LiteralPath (Join-Path $previous $name) -Destination (Join-Path $Game $name) -Force}

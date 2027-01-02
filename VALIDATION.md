@@ -1,4 +1,11 @@
-﻿# 0.4.5 validation
+﻿# 0.4.6 validation
+
+- Built against public reference assemblies, not the live game: zero errors. 621 Core checks passed.
+- Every Godhome member that LoomCoop binds by name resolves in the official 0.28.5 DLL. Bundled Godhome files match the official release byte for byte.
+- PowerShell 7 with a simulated Steam library: clean installation, repeat installation, upgrades, rollback, refusal of modified files and uninstall passed. Not run on Windows PowerShell 5.1.
+- No in-game or multiplayer test was performed.
+
+# 0.4.5 validation
 
 - Release build: zero warnings/errors. 621 Core checks passed, including all three local dress policies, custom skin exclusion and two-view independence.
 - Windows PowerShell 5.1: clean 0.4.4 -> 0.4.5 fixture, WhatIf no mutation, preserved current configuration/world/save data, backup verified, original uninstall pointer retained, repeat installation, uninstall restoration, injected post-copy failure rollback, unknown prior DLL rejected. Upgrade replaces two existing DLLs and adds ten Wardrobe service/resource files.
