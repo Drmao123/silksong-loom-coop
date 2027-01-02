@@ -1,61 +1,122 @@
-# 联机织忆圣所 0.2.9 战斗同步测试补丁
+# 联机织忆圣所 0.3.0 完整模组包
 
-这是针对反馈/攻击预告/笼子召唤的测试版本。**编译与199项Core检查通过，实际Unity、两端多人行为仍需验收。门后连战仍未实现。**
+给测试者和协助安装的 agent：先完整解压，再按本文操作。完整包包含 BepInEx 5.4.23.3、XvX 联机 0.17.1、织忆圣所 Godhome 0.23.0、原配套前置和 LoomCoop 0.3.0。无需另外下载这两个模组。
 
-## 测试者和 agent 安装
+本包不含游戏本体、玩家存档、Steam 账号或房主世界。需要测试者自己的 Steam 游戏。请让房主直接发送 ZIP；房主电脑上的本地文件路径不是公共下载地址。
 
-房主转发本ZIP，完整解压后操作。必须关闭双方的丝之歌，替换为各自真实的独立测试目录。不能安装到 Steam 正式目录，不混用0.2.8：
+## 版本与验证范围
+
+- 支持 1～3 名玩家，不要求凑齐三个人。两个人可以继续测试；第三人安装后可以单独创建圣所世界，或加入同版本房主。
+- 默认 Boss 血量倍率为单人 1、双人 1.5、三人 2。房主在每场开始时锁定参战人数和倍率。
+- 已包含此前 Esc 不暂停世界、菜单鼠标、全灭回大厅解除茧并补满状态、末代裁决者/钟道兽加载、幽影客机命中与回丝、兽蝇笼子召唤同步的修正。上述项目有旧版本的真实双人反馈；0.3.0 集成后仍需回归。
+- 0.3.0 新接入左侧门后连战：逐场同步、休息点全员准备、整轮完成记录保存。**这部分仅完成实现与离线检查，尚未完成 Unity 实机及双人全门通关验收。遇到问题请保留日志，不要视为已验证的稳定功能。**
+- 舞者动作同步已改善，仍可能偶发冲刺与布网/投技重叠；本包没有宣称该问题完全修好。
+- 248 项核心离线检查通过，Release 编译无警告、无错误。三人原生联机尚未验收。客机磁盘尖峰的根因仍未确认。
+
+“完整包”指包含所需模组与环境，不表示所有 Boss 和连战流程均已验收。不要同时启用别的加载器或额外模组来做这一轮基线测试。
+
+## 选择文件
+
+| 你的情况 | 使用的 ZIP |
+|---|---|
+| 新玩家，尚未建立独立测试副本 | `LoomCoop-0.3.0-complete.zip` |
+| 已用旧完整包建立可校验的独立测试副本 | `LoomCoop-0.3.0-hotfix.zip` |
+
+所有参战者必须使用同一份 0.3.0 构建，不能与 0.2.9 混用。没有固定人数要求，不需要修改 `RequiredPlayers`。
+
+## 新玩家安装：完整包
+
+1. 关闭所有丝之歌进程，保持自己的 Steam 在线。选择一个不存在的新目录，预留一份游戏本体所需的空间。保留正式 Steam 游戏目录。
+2. 在完整解压后的包目录打开 PowerShell。把下方 `GameDir` 改为自己 Steam 游戏的路径，`TargetDir` 改为一个新的独立目录，先预检，再安装：
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Apply-Hotfix.ps1 -TestDir 'D:\Silksong-LoomCoop-Test-025' -WhatIf
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Apply-Hotfix.ps1 -TestDir 'D:\Silksong-LoomCoop-Test-025'
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'D:\Silksong-LoomCoop-Test-025\Launch-Test.ps1'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-TestCopy.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Hollow Knight Silksong' -TargetDir 'D:\Silksong-LoomCoop-Test-030' -WhatIf
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-TestCopy.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Hollow Knight Silksong' -TargetDir 'D:\Silksong-LoomCoop-Test-030'
 ```
 
-脚本拒绝正在运行的游戏、正式Steam目录、未知文件哈希和无测试标记目录。备份系统存档、旧插件、配置、世界记录、日志、校验器和安装清单到测试目录 `LoomCoopTestData\hotfix-backup-时间`；安装失败回滚被改文件。请保留错误，不绕过校验。
+脚本检查游戏构建与包哈希，再复制基础游戏、安装模组。它不会修改源游戏，不复制源目录中的 MelonLoader、Mods 或旧 BepInEx；已有目标目录会被拒绝，不能强行覆盖。版本不一致时先让双方核对 Steam 游戏构建，不绕过检查。
 
-启动应显示 `Loom Coop 0.2.9`、`participants=dynamic(1-3); simulation=False`。两端DLL应匹配本包 `hotfix-hashes.json` 的 NewHash。全部模拟开关保持false，重新建房后读原联机圣所世界。无需删除原记录。不含游戏本体、账号或玩家存档；没有公共下载地址。
+3. 到新的测试目录，用专用脚本启动：
 
-## 本批代码范围
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'D:\Silksong-LoomCoop-Test-030\Launch-Test.ps1'
+```
 
-### 幽影：客机实际扣血但被格挡/没效果/不回丝
+以后每次都用此脚本启动。它先校验游戏和模组，再备份系统存档到测试目录下 `LoomCoopTestData\prelaunch-saves-时间`。不要用 Steam 的“开始游戏”代替，以免启动正式副本。独立副本的游戏进程仍会访问系统存档目录，因此启动前备份不能省略。
 
-仅在幽影本场启用新的格挡状态与反馈处理，不改变其他Boss已验收的命中路径：
+## 老玩家升级：更新包
 
-- 房主同步幽影真实的无敌、方向格挡、攻击免疫和回丝资格，客机在本地Hit判断前参考新鲜的房主状态；不全局取消Boss无敌。
-- 每个客机伤害请求附带本次攻击原有的首段、织针标签、钩拉等标记，房主保留这些语义；远程攻击不为房主结算自己的纹章资源。
-- 正常本机反馈原样保留；房主确认实际扣血后，若对应攻击没有完成本机反馈，仅补跑一次原生的表现/资源部分，HP、敌人眩晕和死亡尾部仍被阻止，不再次发伤害请求。
-- 使用原始攻击的SilkGeneration/IsFirstHit与原生纹章结算，包括收割者缚丝后的丝球；不把正常收割者特性当成多余奖励，也不为原本不回丝的技能添加回丝。
-- 保留发给攻击来源的非致命命中事件，供钩拉类二段动作生命周期使用。钩拉第二段是否已正常判中，仍需实测；不以“补了特效”当作二段伤害验收。
-- 确认有每次攻击序号、目标、房主身份、有效期和场次去重；正常命中不重复补偿，换场后不补旧攻击。日志最多前4次HIT RECOVERY，不逐刀刷屏。
+双方先关闭游戏。在更新包解压目录运行，替换为自己原有独立测试副本的路径：
 
-### 机枢舞者、三叶草舞者：预告和动作不一致
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Apply-Hotfix.ps1 -TestDir 'D:\Silksong-LoomCoop-Test' -WhatIf
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Apply-Hotfix.ps1 -TestDir 'D:\Silksong-LoomCoop-Test'
+```
 
-房主在同一消息内同步舞者Control状态与决策变量、Next/Current/Start目标点及动画选择；客机不会再用自己的主控制器随机覆盖舞者目标。旧的本地/补齐状态不能绕过新的舞者决策序号；普通位置/HP同步仍沿用原通道。半秒补齐只在状态不同时重进，避免重复播放同一动作。
+必须有原完整包建立的标记、校验清单和启动脚本。安装器先校验旧版，再备份系统存档、适配 DLL、配置、日志和记录到 `LoomCoopTestData\hotfix-backup-时间`，最后替换两份适配 DLL 和校验脚本；安装失败会尝试回滚。不删除现有世界，不导入他人的存档。若提示未知文件哈希，请保留报错，不手动删掉校验。
 
-### 残暴的兽蝇（Ant_19）：笼子和小怪位置不同
+## 启动后核对
 
-同步房主为两只召唤笼选择的横坐标，以及实际选中的池内敌人和落笼位置；客机召唤控制器不再独立随机选另一个敌人。按序号去重，不额外复制小怪。此项针对Ant_19原有召唤笼，不将其它战场的机关一概接管。
+界面应显示 `0.3.0`。`BepInEx\LogOutput.log` 应出现：
 
-## 继承与未完成项
+```text
+Loom Coop 0.3.0 active in independent test profile; participants=dynamic(1-3); simulation=False
+```
 
-继承0.2.8的非重启加载屏障、附加场景作用域、返回主菜单退出清理；继承0.2.7实时菜单鼠标、全灭返回恢复和开打前人数血量缩放。
+若有插件加载异常，先停止开战。配置 `BepInEx\config\local.loomcoop.experimental.cfg` 必须保持：
 
-0.2.8双人实测已由用户回报末代裁决者/钟道兽能正常打完；主机日志有两场胜利和回大厅。0.2.7的双方鼠标、全灭恢复及不误记通关已有实测。主机退出主菜单的修复仍需单独验收；没有据此声称0.2.9新行为已通过。
+```ini
+[Development]
+EnableExperimentalRuntime = true
+LocalFlowSimulation = false
+AutoFlowSimulation = false
 
-左侧门后联机Boss连战仍在开发待办；三人真实验收尚未完成；间歇性客机磁盘卡顿根因仍未知。
+[Cooperation]
+BossHpOnePlayer = 1
+BossHpTwoPlayers = 1.5
+BossHpThreePlayers = 2
+```
 
-## 本轮测试建议
+血量倍率由房主设置，范围 1～20，人数增加时不能降低。客机采用本场房主给定倍率，不复制房主的存档或整份配置。关闭模拟队友、自动判胜、无敌、调试秒杀和回归诊断开关。
 
-1. 双方同版进幽影素织。客机先普通上下劈，观察房主实际扣血与客机特效/丝条；分别用漫游者及其它纹章。记下仍然看似格挡但扣血的时刻。
-2. 客机使用带钩拉位移的两段技能、普通工具；分别核对每一段伤害和反馈。技能是否回丝按原版，不要求所有伤害都加丝。
-3. 收割者缚丝后普攻，核对正常丝球/反馈保留，并确认单次命中不会重复结算。双方各打时也分别核对房主不会因客机命中获得自己的纹章资源。
-4. 两种舞者均核对相同目标点、预告线、实际冲刺/动作；连续多个回合，避免只看一招。
-5. Ant_19残暴的兽蝇核对同一笼落点和出现的同一种小怪；同一召唤不能出现额外副本。
-6. 保留两端BepInEx/LogOutput.log和Player.log。发生不一致时记录Boss、招式、时间、哪端看到什么；不要用F5/F8或调试判胜掩盖现场。
+## 建房与手办房测试
 
-如组织磁盘采样，可运行附带Capture-Stutter，仅输出本地诊断ZIP、不上传。进程I/O含SteamIPC，不等于物理磁盘吞吐。分享日志前检查其目录/进程名等个人信息。
+新房主在多人菜单勾选“下一次新建世界使用织忆圣所模式”后创建世界；已有联机圣所世界可以继续。客机加入同一房间和世界，等待所有人进入大厅及版本握手，再由房主选择 Boss/难度。每个人使用自己的 Steam 账号。
 
-## 回滚
+先用苔藓之母素织验证：双方进入同一战场；客机先消耗丝，再普攻确认命中特效和回丝；正常击败后两端都返回大厅，通关次数和最快用时一致。重启同一世界检查记录保留。之后再测幽影、末代裁决者、钟道兽等回归项目。
 
-双方关闭游戏后，从各自本次备份恢复 `LoomCoop` 中两个DLL到插件目录，恢复测试根的 `Verify-TestCopy.ps1`、`installed-sha256.json`，运行校验器。双方一起回滚。不删除新通关记录，不自动拿旧存档覆盖现有进度。
+只有一人也可以开始；两人开战则等待两人加载完毕，三人同理。单 Boss 战中途新加入者等待下一场；连战中途新加入者等待整轮结束，再重新组队。参战者掉线会取消当前挑战/整轮并返回，不记中断为通关。不要在挑战中途换房主。
+
+Esc 菜单和背包只挡住自己的操作，世界与 Boss 继续运行，不会提供无敌保护。
+
+## 左侧门后连战：待实机验收
+
+当前接入的是织忆圣所原大厅的门。`local.silksong.godhome.cfg` 中 `[Experimental] Hk1Godhome = false` 必须保持关闭；前作神居实验大厅的门转场不在本版支持范围。原有门解锁条件保留。
+
+房主在所有队员都在大厅时选择已解锁的门，锁定本轮 1～3 名成员。请先测试第一关、第二关和取消返回，再测试休息点与整轮通关，不必一次测完所有门。
+
+- 每一关等全员加载完成再开打；全员确认判胜后进入下一关。
+- 休息点补给、配装后，每个人点击适配层的“休息完成，准备继续”，等本轮所有队员准备好再走。走原生出口也会请求准备，不应单独传走。
+- 连战沿用原生的逐场生命、丝和补给携带规则；上一场倒地者会解除茧。回大厅才走完整恢复流程。
+- 只有完整打完本门全部 Boss 才写入整轮通关；取消、全灭、掉线和辅助模拟不算通关。正常整轮完成后应核对两端门记录，并重启检查保存。
+- 若进入空场、转场持续加载或休息点不能继续，先保存两端日志，再取消本轮；不要用 F5 强行跳过来当作验收通过。
+
+记录位于测试目录 `LoomCoopTestData\records`，单 Boss 与连战分别保存为 `<世界GUID>.json`、`<世界GUID>.runs.json`。不要删记录来解决同步问题，也不要把房主整份世界/存档发给客机覆盖。
+
+## 收集问题与回退
+
+记录 Boss、难度、人数、主/客机、发生时间、操作顺序及双方画面差别。先保留日志，再重启。包目录内运行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-Diagnostics.ps1 -TestDir 'D:\Silksong-LoomCoop-Test-030'
+```
+
+脚本只生成本地诊断 ZIP，不上传，不含存档；分享前检查日志中的路径等信息。磁盘采样脚本 `Capture-Stutter.ps1` 也包含在包内，仅在房主通知需要采样时运行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Capture-Stutter.ps1 -TestDir 'D:\Silksong-LoomCoop-Test-030' -DurationSeconds 300
+```
+
+回退先关闭游戏，从同一次 `hotfix-backup-时间` 恢复 `LoomCoop` 的两份 DLL、`installed-sha256.json` 和 `Verify-TestCopy.ps1`，运行校验后再启动。两份 DLL 必须成套恢复。保留新生成的 `.runs.json`，不要把旧 Boss 记录覆盖到新记录上；旧 0.2.9 不提供本版连战流程。新建副本遇到问题可保留目录供排查，继续使用此前的独立副本。不要覆盖正式游戏。
+
+详细离线检查结果见 `core-tests.txt` 和 `validation.txt`。本包没有公共发布链接，需由房主把 ZIP 发给测试者。
