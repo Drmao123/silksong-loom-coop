@@ -28,6 +28,7 @@ public sealed partial class Bridge
     private void PatchDancerDecisions()
     {
         Patch("HutongGames.PlayMaker.Actions.ObjectJitter", "OnFixedUpdate", nameof(AllowDancerIntroJitter));
+        Patch("HutongGames.PlayMaker.Actions.ObjectJitter", "OnExit", nameof(AllowDancerIntroJitter));
         Patch("SilksongMultiplayer.NetworkDataSender", "SendEnemyFsmStateData", nameof(SendDancerDecision));
         foreach (string kind in new[] { "GameObject", "String", "Float", "Int", "Bool", "Vector2", "Vector3" })
             Patch("HutongGames.PlayMaker.Actions.SetFsm" + kind, "DoSetFsm" + kind, nameof(AllowDancerLocalWrite));
@@ -36,7 +37,7 @@ public sealed partial class Bridge
     }
     private static bool AllowDancerIntroJitter(FsmStateAction __instance) => !(Self.Round && !Self.Authority
         && Self.GeometryBoss == "cogwork_dancers" && Self.mode == Phase.Fighting && __instance.Fsm != null
-        && Self.DancerMachine(__instance.Fsm) && __instance.Fsm.ActiveStateName.IndexOf("Windup", StringComparison.OrdinalIgnoreCase) >= 0);
+        && Self.DancerMachine(__instance.Fsm) && __instance.State.Name.IndexOf("Windup", StringComparison.OrdinalIgnoreCase) >= 0);
     private static bool SendDancerDecision(string __0, string __1, string __2)
     {
         if (Self.NativeSceneRound && (__0 == "Driller A" || __0 == "Driller B")

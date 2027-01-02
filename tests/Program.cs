@@ -727,4 +727,12 @@ Check(RoomRoster.OwnerForSession(2, 1, true, true, 9) == 2, "native room owner i
 Check(RoomRoster.OwnerForSession(0, 1, false, false, 0) == 0, "guest or ended session cannot claim offline ownership");
 Check(BossCompatibility.Scene("great_conchflies") == "Coral_11" && BossCompatibility.GeometryPath("great_conchflies", "Gates/Battle Gate Conch"), "conch arena gate collider and presentation are synchronized");
 Check(!BossCompatibility.GeometryPath("great_conchflies", "Driller A") && !BossCompatibility.GeometryPath("great_conchflies", "Gates/../Driller A"), "gate synchronization excludes boss actors and escaped paths");
+var requests = new BossRequestQueue();
+for(int n=1;n<=9;n++)Check(requests.Add(Guid.NewGuid().ToString("N"),(ulong)n,"moss_mother",0,10),"request slot "+n+" accepted");
+Check(!requests.Add(Guid.NewGuid().ToString("N"),10,"moss_mother",0,10),"tenth request rejected");
+Check(requests.Expire(16.999).Length==0 && requests.Expire(17).Length==9,"requests expire at exactly seven seconds");
+string pending=Guid.NewGuid().ToString("N");requests.Add(pending,1,"moss_mother",2,20);
+Check(!requests.Add(Guid.NewGuid().ToString("N"),1,"moss_mother",0,20),"one pending request per guest");
+Check(requests.Take(pending,26.99)?.Tier==2 && requests.Take(pending,26.99)==null,"approval preserves tier and consumes request once");
+Check(BossCompatibility.GeometryPath("last_judge","Chain/End Anchor") && !BossCompatibility.GeometryPath("last_judge","Chain/../Last Judge"),"judge chain anchor synchronized with path confinement");
 Console.WriteLine($"{passed} checks passed. No live Unity/Steam multiplayer was exercised.");

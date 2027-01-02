@@ -27,6 +27,7 @@ public sealed partial class Bridge
     private readonly Dictionary<string, GeometryNode> geometryNodes = new(StringComparer.Ordinal);
     private readonly HashSet<GameObject> geometryScope = new();
     private readonly Dictionary<Rigidbody2D, float> geometryGravity = new();
+    private readonly Dictionary<Rigidbody2D, bool> judgeChainSimulation = new();
     private readonly Dictionary<Animator, bool> geometryAnimators = new();
     private readonly ArenaPoseWindow geometryWindow = new();
     private Transform? geometryRoot;
@@ -198,6 +199,7 @@ public sealed partial class Bridge
                 var body = node.Transform.GetComponent<Rigidbody2D>();
                 if (body == null || geometryGravity.ContainsKey(body)) continue;
                 geometryGravity.Add(body, body.gravityScale); body.gravityScale = 0;
+                if (GeometryBoss == "last_judge") { judgeChainSimulation.Add(body,body.simulated); body.simulated=false; }
             }
         }
         ApplyArenaGeometry(first ? 1 : 0);
@@ -264,6 +266,8 @@ public sealed partial class Bridge
     }
     private void ClearArenaGeometry()
     {
+        foreach(var pair in judgeChainSimulation) if(pair.Key!=null)pair.Key.simulated=pair.Value;
+        judgeChainSimulation.Clear();
         foreach (var pair in geometryGravity) if (pair.Key != null) pair.Key.gravityScale = pair.Value;
         foreach (var pair in geometryAnimators) if (pair.Key != null) pair.Key.enabled = pair.Value;
         geometryAnimators.Clear();

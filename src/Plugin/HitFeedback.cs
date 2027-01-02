@@ -61,6 +61,7 @@ public sealed partial class Bridge
             string type = Value(__instance, "enemyType")!.ToString()!;
             bool silk = !(bool)Value(__instance, "DoNotGiveSilk")! && type != "Shade" && type != "Armoured";
             Self.Send(new JObject { ["kind"] = "hit-feedback", ["visual"] = JObject.FromObject(visual),
+                ["actualDamage"] = Math.Min(__state, __state - Convert.ToInt32(Value(__instance, "hp"))), ["killed"] = Convert.ToInt32(Value(__instance, "hp")) <= 0,
                 ["request"] = Self.ReconcilePhantom ? Self.damageRequestSequence : 0, ["silkEligible"] = silk });
         }
     }
@@ -68,6 +69,8 @@ public sealed partial class Bridge
     {
         var visual = packet["visual"]?.ToObject<HitVisual>();
         if (visual != null && visual.Attacker == Me) RecoverOwnHit(visual, packet, sender);
+        if (visual != null && visual.Valid() && visual.Attacker == Me && sender == sessionHost && visual.Sequence > statsHitSequence)
+        { statsHitSequence = visual.Sequence; var stats=Prop("SilksongMultiplayer.CombatStats","Instance"); int amount=packet.Value<int>("actualDamage"); if(stats!=null && amount>0 && amount<=PartyHealth.MaxHp) Method(stats.GetType(),"OnDamageDealt").Invoke(stats,new object[]{(double)amount,packet.Value<bool>("killed")}); }
         if (visual == null || !hitVisuals.Accept(visual, sender, sessionHost, Me, roster)) return;
         if (!Enum.IsDefined(T("AttackTypes"), visual.Attack) || !Enum.IsDefined(T("EnemyHitEffectsProfile+EffectsTypes"), visual.Effects)) return;
         var target = GameObject.Find(visual.Target);

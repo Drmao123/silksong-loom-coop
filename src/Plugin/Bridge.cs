@@ -20,7 +20,7 @@ namespace LoomCoop;
 [BepInDependency("local.silksong.godhome")]
 public sealed partial class Bridge : BaseUnityPlugin
 {
-    public const string Id = "local.loomcoop.experimental", Version = "0.4.1";
+    public const string Id = "local.loomcoop.experimental", Version = "0.4.2";
     internal static Bridge Self = null!;
     internal const string Marker = "loomcoop-prototype-v2";
     private const string ProfileMarker = "LoomCoop-test-profile.txt";
@@ -133,7 +133,7 @@ public sealed partial class Bridge : BaseUnityPlugin
             PatchCageDecisions();
             PatchMother();
             PatchPhaseHealth();
-            PatchRoomSettings();
+            PatchRoomSettings(); PatchRequestAndStats();
             Patch("SilksongMultiplayer.Patch_ChaseObjectGround", "Prefix", nameof(AllowDistanceRedirect));
             Patch("HutongGames.PlayMaker.Actions.GetHeroCStateEvent", "OnEnter", nameof(ConchTeamDeathCheck));
             Patch("HutongGames.PlayMaker.Actions.ApplyMusicCue", "OnEnter", nameof(NativeAudioAction));
@@ -201,7 +201,7 @@ public sealed partial class Bridge : BaseUnityPlugin
     private static void SessionStart(object[] __args)
     {
         Self.quittingToMenu = false;
-        Self.ResetPresence();
+        Self.ResetPresence(); Self.bossRequests.Clear(); Self.selectedBossRequest=0;
         Self.ResetRound();
         Self.loadingCoop = ((JObject)__args[2]).Value<bool?>("bossRushMode") == true;
         Self.worldKey = (string)__args[5];
@@ -233,7 +233,7 @@ public sealed partial class Bridge : BaseUnityPlugin
         Self.ReleaseArena();
         if (Self.loadingCoop && Self.oldRecords != null) Set(Prop("Godhome.GodhomePlugin", "Instance")!, "SaveData", Self.oldRecords);
         Self.CloseCocoonChat();
-        Self.loadingCoop = false; Self.recordStore = null; Self.runRecordStore = null; Self.retainedRecords = null; Self.ResetRound(); Self.ResetPresence();
+        Self.loadingCoop = false; Self.recordStore = null; Self.runRecordStore = null; Self.retainedRecords = null; Self.ResetRound(); Self.ResetPresence(); Self.bossRequests.Clear(); Self.selectedBossRequest=0;
     }
     private void RebuildRecords()
     {
@@ -256,7 +256,7 @@ public sealed partial class Bridge : BaseUnityPlugin
         if (!Active) return;
         try
         {
-            TickLobbyRecovery(); TickProtocol(); TickPlayerPresence(); TickRunProtocol(); TickBossSync(); TickLostLaceAudit(); TickNativeScene(); TickNativeBossFlow(); TickEffigy(); TickNativeAudio(); TickArenaGeometry(); TickMother(); TickPhantomGuard(); TickDancerDecisions(); TickCloverVisibility(); TickIntro(); TickArenaDiagnostics(); TickHarness(); TickHitRegression(); TickMenuRegression();
+            TickBossRequests(); TickLobbyRecovery(); TickProtocol(); TickPlayerPresence(); TickRunProtocol(); TickBossSync(); TickLostLaceAudit(); TickNativeScene(); TickNativeBossFlow(); TickEffigy(); TickNativeAudio(); TickArenaGeometry(); TickMother(); TickPhantomGuard(); TickDancerDecisions(); TickCloverVisibility(); TickIntro(); TickArenaDiagnostics(); TickHarness(); TickHitRegression(); TickMenuRegression();
             if (Time.unscaledTime >= nextDiagnostic)
             {
                 nextDiagnostic = Time.unscaledTime + 10;
