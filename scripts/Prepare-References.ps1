@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param([Parameter(Mandatory=$true)][string]$GameDir)
 . (Join-Path $PSScriptRoot '..\Common.ps1')
 $game = (Get-SilksongInstall $GameDir).Path
@@ -15,7 +15,8 @@ New-Item -ItemType Directory -Path $target -Force | Out-Null
 $managedNames = @(
     'Assembly-CSharp.dll','com.rlabrecque.steamworks.net.dll','mscorlib.dll','netstandard.dll',
     'Newtonsoft.Json.dll','PlayMaker.dll','System.Core.dll','System.dll','TeamCherry.TK2D.dll',
-    'UnityEngine.AnimationModule.dll','UnityEngine.AudioModule.dll','UnityEngine.CoreModule.dll',
+    'UnityEngine.AnimationModule.dll','UnityEngine.AssetBundleModule.dll','UnityEngine.AudioModule.dll','UnityEngine.CoreModule.dll',
+    'UnityEngine.ImageConversionModule.dll','UnityEngine.TextRenderingModule.dll','UnityEngine.UIModule.dll',
     'UnityEngine.dll','UnityEngine.IMGUIModule.dll','UnityEngine.InputLegacyModule.dll',
     'UnityEngine.Physics2DModule.dll','UnityEngine.UI.dll'
 )

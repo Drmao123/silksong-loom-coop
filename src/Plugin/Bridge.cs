@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -18,9 +18,10 @@ namespace LoomCoop;
 [BepInPlugin(Id, "Loom Coop Experimental", Version)]
 [BepInDependency("com.XvX")]
 [BepInDependency("local.silksong.godhome")]
+[BepInDependency("local.loomcoop.wardrobe")]
 public sealed partial class Bridge : BaseUnityPlugin
 {
-    public const string Id = "local.loomcoop.experimental", Version = "0.4.0";
+    public const string Id = "local.loomcoop.experimental", Version = "0.4.5";
     internal static Bridge Self = null!;
     internal const string Marker = "loomcoop-prototype-v2";
     private const string ProfileMarker = "LoomCoop-test-profile.txt";
@@ -133,7 +134,7 @@ public sealed partial class Bridge : BaseUnityPlugin
             PatchCageDecisions();
             PatchMother();
             PatchPhaseHealth();
-            PatchRoomSettings();
+            PatchRoomSettings(); PatchRequestAndStats(); PatchDeathAndEffects(); PatchLocalWardrobe();
             Patch("SilksongMultiplayer.Patch_ChaseObjectGround", "Prefix", nameof(AllowDistanceRedirect));
             Patch("HutongGames.PlayMaker.Actions.GetHeroCStateEvent", "OnEnter", nameof(ConchTeamDeathCheck));
             Patch("HutongGames.PlayMaker.Actions.ApplyMusicCue", "OnEnter", nameof(NativeAudioAction));
@@ -181,7 +182,7 @@ public sealed partial class Bridge : BaseUnityPlugin
             Logger.LogInfo("Loom Coop " + Version + " active in independent test profile; participants=dynamic(1-200); simulation=" + localHarness);
         }
         catch (Exception e)
-        { harmony.UnpatchSelf(); runtimeAllowed = false; Logger.LogError(e); }
+        { harmony.UnpatchSelf(); RestoreNativeKnockPatch(); runtimeAllowed = false; Logger.LogError(e); }
     }
     private void Patch(string type, string name, string? prefix = null, string? postfix = null, Type[]? args = null)
     {
@@ -201,7 +202,7 @@ public sealed partial class Bridge : BaseUnityPlugin
     private static void SessionStart(object[] __args)
     {
         Self.quittingToMenu = false;
-        Self.ResetPresence();
+        Self.ResetPresence(); Self.lobbyRecoveryPending=false; Self.bossRequests.Clear(); Self.selectedBossRequest=0;
         Self.ResetRound();
         Self.loadingCoop = ((JObject)__args[2]).Value<bool?>("bossRushMode") == true;
         Self.worldKey = (string)__args[5];
@@ -233,7 +234,7 @@ public sealed partial class Bridge : BaseUnityPlugin
         Self.ReleaseArena();
         if (Self.loadingCoop && Self.oldRecords != null) Set(Prop("Godhome.GodhomePlugin", "Instance")!, "SaveData", Self.oldRecords);
         Self.CloseCocoonChat();
-        Self.loadingCoop = false; Self.recordStore = null; Self.runRecordStore = null; Self.retainedRecords = null; Self.ResetRound(); Self.ResetPresence();
+        Self.loadingCoop = false; Self.recordStore = null; Self.runRecordStore = null; Self.retainedRecords = null; Self.ResetRound(); Self.ResetPresence(); Self.lobbyRecoveryPending=false; Self.bossRequests.Clear(); Self.selectedBossRequest=0;
     }
     private void RebuildRecords()
     {
@@ -256,7 +257,7 @@ public sealed partial class Bridge : BaseUnityPlugin
         if (!Active) return;
         try
         {
-            TickLobbyRecovery(); TickProtocol(); TickPlayerPresence(); TickRunProtocol(); TickBossSync(); TickLostLaceAudit(); TickNativeScene(); TickNativeBossFlow(); TickEffigy(); TickNativeAudio(); TickArenaGeometry(); TickMother(); TickPhantomGuard(); TickDancerDecisions(); TickCloverVisibility(); TickIntro(); TickArenaDiagnostics(); TickHarness(); TickHitRegression(); TickMenuRegression();
+            TickBossRequests(); TickLobbyRecovery(); TickProtocol(); TickPlayerPresence(); TickRunProtocol(); TickBossSync(); TickLostLaceAudit(); TickNativeScene(); TickNativeBossFlow(); TickEffigy(); TickNativeAudio(); TickArenaGeometry(); TickMother(); TickPhantomGuard(); TickDancerDecisions(); TickCloverVisibility(); TickIntro(); TickArenaDiagnostics(); TickHarness(); TickHitRegression(); TickMenuRegression();
             if (Time.unscaledTime >= nextDiagnostic)
             {
                 nextDiagnostic = Time.unscaledTime + 10;
@@ -267,6 +268,6 @@ public sealed partial class Bridge : BaseUnityPlugin
     }
     private void OnDestroy()
     {
-        CloseCocoonChat(); ClearRealtimeMenu(); ReleaseIntro(); ReleaseArena(); ClearArenaGeometry(); ClearEffigy(); ClearCloverVisibility(); ClearMother(); ResetPresence(); harmony?.UnpatchSelf();
+        CloseCocoonChat(); ClearRealtimeMenu(); ReleaseIntro(); ReleaseArena(); ClearArenaGeometry(); ClearEffigy(); ClearCloverVisibility(); ClearMother(); ResetPresence(); harmony?.UnpatchSelf(); RestoreNativeKnockPatch();
     }
 }

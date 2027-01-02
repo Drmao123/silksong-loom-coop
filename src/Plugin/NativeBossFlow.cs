@@ -34,6 +34,7 @@ public sealed partial class Bridge
     }
     private void TickNativeBossFlow()
     {
+        if(Round && Authority && mode==Phase.Fighting && CloverTerminalEvidence()) FinishCloverStage();
         if (Round && Authority && mode == Phase.Fighting && State == "Fight" && !wonAnnounced && DancerEndEvidence())
             InvokeController("OnWin", "coop verified native dancer terminal sequence");
         if (Round && Authority && mode == Phase.Fighting && State == "Fight" && !wonAnnounced && EffigyEndEvidence())

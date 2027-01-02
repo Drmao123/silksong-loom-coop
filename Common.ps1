@@ -1,7 +1,7 @@
 ﻿$ErrorActionPreference='Stop'
-$BundleVersion='0.4.0'
+$BundleVersion='0.4.5'
 # Older bundles that upgrade-hashes.json can update in place.
-$UpgradeVersions=@('0.3.9.1','0.3.9.2')
+$UpgradeVersions=@('0.4.0','0.4.1','0.4.2','0.4.3','0.4.4')
 function SafePath([string]$Root,[string]$Relative) {
  $rootFull=[IO.Path]::GetFullPath($Root).TrimEnd('\')
  if([IO.Path]::IsPathRooted($Relative)){throw 'Absolute manifest path rejected'}

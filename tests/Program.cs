@@ -1,4 +1,4 @@
-﻿using LoomCoop.Core;
+using LoomCoop.Core;
 using Newtonsoft.Json;
 
 int passed = 0;
@@ -725,4 +725,39 @@ Check(RoomRoster.OwnerForSession(0, 1, true, true, 9) == 0, "missing joined-room
 Check(RoomRoster.OwnerForSession(0, 1, true, false, 9) == 0, "stale lobby owner lookup still fails closed");
 Check(RoomRoster.OwnerForSession(2, 1, true, true, 9) == 2, "native room owner is preserved for host migration checks");
 Check(RoomRoster.OwnerForSession(0, 1, false, false, 0) == 0, "guest or ended session cannot claim offline ownership");
+Check(BossCompatibility.Scene("great_conchflies") == "Coral_11" && BossCompatibility.GeometryPath("great_conchflies", "Gates/Battle Gate Conch"), "conch arena gate collider and presentation are synchronized");
+Check(!BossCompatibility.GeometryPath("great_conchflies", "Driller A") && !BossCompatibility.GeometryPath("great_conchflies", "Gates/../Driller A"), "gate synchronization excludes boss actors and escaped paths");
+var requests = new BossRequestQueue();
+for(int n=1;n<=9;n++)Check(requests.Add(Guid.NewGuid().ToString("N"),(ulong)n,"moss_mother",0,10),"request slot "+n+" accepted");
+Check(!requests.Add(Guid.NewGuid().ToString("N"),10,"moss_mother",0,10),"tenth request rejected");
+Check(requests.Expire(16.999).Length==0 && requests.Expire(17).Length==9,"requests expire at exactly seven seconds");
+string pending=Guid.NewGuid().ToString("N");requests.Add(pending,1,"moss_mother",2,20);
+Check(!requests.Add(Guid.NewGuid().ToString("N"),1,"moss_mother",0,20),"one pending request per guest");
+Check(requests.Take(pending,26.99)?.Tier==2 && requests.Take(pending,26.99)==null,"approval preserves tier and consumes request once");
+Check(BossCompatibility.GeometryPath("last_judge","Chain/End Anchor") && !BossCompatibility.GeometryPath("last_judge","Chain/../Last Judge"),"judge chain anchor synchronized with path confinement");
+Check(!NativeBossFlow.CloverTerminal("End", 1), "Clover first dancer death does not end the battle");
+Check(!NativeBossFlow.CloverTerminal("Death Pause", 2), "Clover intermediate animation cannot prove victory even with two deaths counted");
+Check(!NativeBossFlow.CloverTerminal("", 0), "missing Clover master never implies victory");
+foreach(int count in new[]{1,2,3,4})
+{
+    ulong[] players=Enumerable.Range(1,count).Select(i=>(ulong)i).ToArray();
+    var cloverRun=new RunBarrier(Guid.NewGuid().ToString("N"),players,12);
+    string cloverAttempt=Guid.NewGuid().ToString("N");
+    Check(cloverRun.StartStage(0,cloverAttempt) && !cloverRun.SealStage(), $"{count}p Clover story exit alone cannot clear a gauntlet stage");
+    Check(NativeBossFlow.CloverTerminal("End",2), $"{count}p Clover true native ending is recognized");
+    foreach(ulong player in players.Take(count-1))cloverRun.Won(player,cloverAttempt,false,false);
+    Check(!cloverRun.SealStage(), $"{count}p Clover ending waits for final participant receipt");
+    cloverRun.Won(players.Last(),cloverAttempt,true,false);
+    Check(cloverRun.SealStage() && cloverRun.Completed==1 && cloverRun.Damaged, $"{count}p Clover ending commits once with a damaged or downed host");
+    Check(!cloverRun.SealStage() && cloverRun.StartStage(1,Guid.NewGuid().ToString("N")), $"{count}p Clover gauntlet can continue to the next boss without duplicate completion");
+}
+foreach(LocalDressMode mode in Enum.GetValues(typeof(LocalDressMode)))
+{
+    Check(LocalDress.Blue(mode,true,"default")== (mode==LocalDressMode.BlueSelf), "own dress follows local mode "+mode);
+    Check(LocalDress.Blue(mode,false,"DEFAULT")== (mode==LocalDressMode.BlueTeammates), "peer dress follows local mode "+mode);
+    Check(!LocalDress.Blue(mode,true,"Imported Knight") && !LocalDress.Blue(mode,false,"missing-custom"), "custom skins preserved including unavailable peer skin "+mode);
+}
+Check(LocalDress.Blue(LocalDressMode.BlueTeammates,false,null) && LocalDress.Blue(LocalDressMode.BlueSelf,true,""), "native empty default skin aliases supported");
+Check(!LocalDress.Blue((LocalDressMode)99,true,"default") && !LocalDress.Blue((LocalDressMode)99,false,"default"), "unknown appearance mode safely retains original dress");
+Check(LocalDress.Blue(LocalDressMode.BlueTeammates,false,"default") && !LocalDress.Blue(LocalDressMode.Original,false,"default"), "two computers may render the same default peer differently without skin identity changes");
 Console.WriteLine($"{passed} checks passed. No live Unity/Steam multiplayer was exercised.");

@@ -27,12 +27,17 @@ public sealed partial class Bridge
     private bool DecisionRound => DancerRound || Round && (GeometryBoss == "nyleth" || GeometryBoss == "bell_eater" || GeometryBoss == "pinstress" || GeometryBoss == "lace_2");
     private void PatchDancerDecisions()
     {
+        Patch("HutongGames.PlayMaker.Actions.ObjectJitter", "OnFixedUpdate", nameof(AllowDancerIntroJitter));
+        Patch("HutongGames.PlayMaker.Actions.ObjectJitter", "OnExit", nameof(AllowDancerIntroJitter));
         Patch("SilksongMultiplayer.NetworkDataSender", "SendEnemyFsmStateData", nameof(SendDancerDecision));
         foreach (string kind in new[] { "GameObject", "String", "Float", "Int", "Bool", "Vector2", "Vector3" })
             Patch("HutongGames.PlayMaker.Actions.SetFsm" + kind, "DoSetFsm" + kind, nameof(AllowDancerLocalWrite));
         Patch("HutongGames.PlayMaker.Actions.ActivateGameObject", "OnEnter", nameof(AllowDancerPatternActivation), nameof(DancerPatternActivated));
         Patch("HutongGames.PlayMaker.Actions.ActivateGameObject", "OnExit", nameof(AllowDancerGeometryExit));
     }
+    private static bool AllowDancerIntroJitter(FsmStateAction __instance) => !(Self.Round && !Self.Authority
+        && Self.GeometryBoss == "cogwork_dancers" && Self.mode == Phase.Fighting && __instance.Fsm != null
+        && Self.DancerMachine(__instance.Fsm) && __instance.State.Name.IndexOf("Windup", StringComparison.OrdinalIgnoreCase) >= 0);
     private static bool SendDancerDecision(string __0, string __1, string __2)
     {
         if (Self.NativeSceneRound && (__0 == "Driller A" || __0 == "Driller B")
@@ -107,7 +112,6 @@ public sealed partial class Bridge
         var health = BossComponents().FirstOrDefault(c => c.gameObject.name == actor);
         var machine = health == null ? null : health.GetComponents<PlayMakerFSM>().FirstOrDefault(f => f.FsmName == "Control");
         if (machine == null || state.Length > 128 || !machine.FsmStates.Any(s => s.Name == state)) return;
-        if (!packet.Value<bool>("transition") && machine.ActiveStateName == state) return;
         // Validate the entire packet before consuming a sequence or writing any variables.
         if (numbers.Properties().Any(p => p.Name.Length > 128 || (p.Value.Type != JTokenType.Float && p.Value.Type != JTokenType.Integer)
             || !FiniteDecision(p.Value.Value<float>())) || booleans.Properties().Any(p => p.Name.Length > 128 || p.Value.Type != JTokenType.Boolean)
@@ -123,12 +127,13 @@ public sealed partial class Bridge
             resolved[p.Name] = node.gameObject;
         }
         if (!decisionWindow.Accept(actor, packet.Value<uint>("seq"), sender, sessionHost)) return;
+        if (!packet.Value<bool>("transition") && machine.ActiveStateName == state) return;
         // Join/To Middle must start from the same pose, not a delayed previous
         // corner's interpolation. This also repairs refight-Lie Lace startup.
         {
             machine.transform.localScale = scale; machine.transform.position = position;
             var avatar = machine.GetComponent(T("SilksongMultiplayer.EnemyAvatar"));
-            if (avatar != null) Method(avatar.GetType(), "UpdatePosition").Invoke(avatar, new object[] { position });
+            if (avatar != null) ApplyLostLacePosition(avatar, position, GeometryBoss == "cogwork_dancers" && state.IndexOf("Windup", StringComparison.OrdinalIgnoreCase) >= 0);
         }
         var vars = machine.FsmVariables;
         foreach (var p in numbers.Properties())
@@ -139,7 +144,9 @@ public sealed partial class Bridge
         foreach (var p in booleans.Properties()) { var v = vars.FindFsmBool(p.Name); if (v != null) v.Value = p.Value.Value<bool>(); }
         foreach (var p in strings.Properties()) { var v = vars.FindFsmString(p.Name); if (v != null) v.Value = p.Value.Value<string>(); }
         foreach (var p in resolved) { var v = vars.FindFsmGameObject(p.Key); if (v != null) v.Value = p.Value; }
-        if (!packet.Value<bool>("transition") && machine.ActiveStateName == state) return;
+        // Re-entering an identical authoritative state replays roar/phase
+        // audio actions. Variables above still catch up without restarting it.
+        if (DancerRound && machine.ActiveStateName == state) return;
         decisionApplying = machine.Fsm; decisionState = state; decisionEntryPending = true;
         try { machine.Fsm.SetState(state); }
         finally { decisionApplying = null; decisionState = ""; decisionEntryPending = false; }

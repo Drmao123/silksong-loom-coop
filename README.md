@@ -1,66 +1,64 @@
-# 联机织忆圣所 · LoomCoop 0.4.0
+# 联机织忆圣所 · LoomCoop 0.4.5
 
-在《空洞骑士：丝之歌》的织忆圣所中，与 Steam 好友一起挑战雕像 Boss 和门内连战。整合适配由本仓库维护，原始模组归各自作者所有。
+在《空洞骑士：丝之歌》的织忆圣所中，与 Steam 好友一起挑战雕像 Boss 和门内连战。整合适配由本仓库维护，各原始模组归各自作者所有。
 
-## 原作与重要贡献
+## 下载与安装
 
-**织忆圣所由 [passionsugar](https://github.com/passionsugar) 和原项目贡献者创作。** 原作项目为 [silksong-godhome](https://github.com/passionsugar/silksong-godhome)，本整合包使用 [0.28.4](https://github.com/passionsugar/silksong-godhome/releases/tag/v0.28.4)。
+1. 前往 [0.4.5 完整版 Release](https://github.com/Drmao123/silksong-loom-coop/releases/tag/v0.4.5)，下载 **LoomCoop-0.4.5-Steam-Complete.zip**。
+2. 完整解压到游戏目录之外的普通文件夹，保存进度并关闭《丝之歌》，双击 **Install.bat**。
+3. 安装器自动查找 Steam 本体，校验游戏和模组文件，将存档与旧模组环境备份到解压目录的 `Backups`。原联机人物和世界仅迁移缺失项，同 ID 冲突保留已有数据并记录。
+4. 从 Steam 启动游戏。在多人模式创建或加入同一房间，选择圣所世界或在世界栏下排点击 **新建圣所**。普通世界仍用 **新建**。单人也可以直接进入圣所。
+5. 所有玩家使用相同版本。走到雕像前选择 Boss 和难度，门内可进行连战。
 
-passionsugar 还在本仓库的 [PR #1](https://github.com/Drmao123/silksong-loom-coop/pull/1) 中贡献了 0.28.4 适配、掉线后继续战斗及连战归队功能。对应源码采用 [MPL 2.0](LICENSES/Godhome-MPL-2.0.txt)，原作者的完整许可说明见 [Godhome-NOTICE](LICENSES/Godhome-NOTICE.md)。
+无需预先安装 BepInEx、织忆圣所、XvX 联机模组或皮肤模组。安装器只支持 Windows Steam 版及通过 `game-version.json` 校验的游戏构建。找不到时可从 Steam 的 **丝之歌 → 属性 → 已安装文件 → 浏览** 获取本体目录并按提示填写。遇到版本不匹配请停止安装并保留报错。
 
-联机基础模组由 [XvX](https://space.bilibili.com/595413732) 创作，见 [原发布页](https://www.nexusmods.com/hollowknightsilksong/mods/90?tab=description)。各组件的许可和素材说明见 [第三方声明](THIRD-PARTY-NOTICES.md)。
+直接下载仓库时也可以用 **Code → Download ZIP**，完整解压后运行 Install.bat。脚本会校验并展开 `distribution` 中的分卷。不要在压缩包内运行。
 
-## 一键安装
+## 0.4.5 新增本机皮肤视角
 
-1. 在 GitHub 页面点击 **Code → Download ZIP**，完整解压到游戏目录以外的普通文件夹。不要在压缩包内直接运行。
-2. 保存进度并关闭所有《丝之歌》进程。
-3. 双击解压目录中的 **Install.bat**。脚本会自动查找 Steam 丝之歌，校验游戏版本与模组文件，先把存档和原模组环境备份到本目录的 **Backups**，再安装或升级。
-4. 安装成功后从 Steam 启动。进入多人模式，在世界栏下排选择 **新建圣所**，再选择人物开始游戏。普通世界仍使用 **新建**。
-5. 多人游玩时请所有人使用相同的 **0.4.0**，创建或加入同一房间，进入大厅后开始挑战。单人也可以直接进入圣所世界。
+在多人模式左下角点击 **皮肤**，选择下列模式。选择只保存在本机，不会发送给队友。
 
-**无需预先安装 BepInEx、织忆圣所或 XvX 联机模组。** 安装器会从仓库内校验过的分卷中解出所需组件。请保留整个解压目录，尤其是 `distribution` 和 `Backups`。
+| 模式 | 自己的默认角色 | 队友的默认角色 |
+| --- | --- | --- |
+| 统一原色 | 红裙 | 红裙 |
+| 区分队友 | 红裙 | 深蓝裙 |
+| 区分自己 | 深蓝裙 | 红裙 |
 
-如果找不到游戏，按提示在 Steam 中打开 **丝之歌 → 属性 → 已安装文件 → 浏览**，粘贴实际游戏目录。脚本只接受 Steam 清单中 App ID 为 1030300、文件齐全且版本校验通过的本体目录。Wallpaper Engine 备份等同名目录会被排除。版本不匹配时请停止安装并保留报错。
+例如，两人都选“区分队友”时，各自都看到自己红裙、对方蓝裙。导入的自定义皮肤保留，原来的选择、导入和下载入口位于同一窗口的 **导入／选择自定义皮肤**。预渲染视频不会换色。换色需要显卡支持计算着色器，失败时保留原色并在日志中记录原因。
 
-## 安装与存档安全
+## 战斗与房间
 
-- 已有 XvX 人物和世界会从备份快照迁移到整合目录。只复制缺失的有效数据，已有同 ID 的不同内容会保留目标，并在 `Backups/本次备份/migration-report.json` 记录冲突。
-- 升级已安装的 0.3.9.1 或 0.3.9.2 会保留现有配置、世界和原始卸载备份。重复安装会校验、备份并补齐缺失旧数据。
-- 运行 **Uninstall.bat** 会归档整合环境并恢复首次安装前的加载器和模组。当前存档和整合世界保留，旧存档不会覆盖新进度。
-- 请保留首次安装生成的 **Backups**。转发给别人时请分享原始下载内容，避免把自己的备份和存档一并发出去。
-- 安装器支持 Windows Steam 版与本包校验通过的游戏构建。其他版本和修改过的本体不保证兼容。
+- 房主可在房间设置中调整血量加成，下一场按实际参战人数计算。高人数的实际兼容性和性能仍需验证。
+- 房主可设置客机选择 Boss 的权限。审批模式下，房主用数字 1–9 选择请求，H 同意，K 拒绝，请求 7 秒后过期。
+- 支持队友掉线后继续当前战斗，连战中可在下一场归队。房主掉线仍会结束本场或本轮。
+- 保留此前的 Boss 场地、阶段血量、伤害统计、死亡化茧、连战回程和多人同步修正。
+- 0.4.4 修正蓝血受伤与倒地判定、回大厅后的控制恢复、远端残留刀光及连战提前退出的防护。0.4.5 在其基础上加入本机皮肤视角。
 
-## 使用提示
+## 存档与卸载
 
-- 房主在多人模式建房，队友加入后进入圣所大厅。走到雕像前互动，选择难度开战。左侧门用于连战。
-- 房间设置中的 Boss 血量加成按每名额外参战者计算，下一场生效。人数受联机模组及游戏实际性能限制。高人数的实机兼容性仍需验证。
-- 房间内所有玩家应使用相同版本。战斗异常时先记录两端现象，再保留 `BepInEx/LogOutput.log` 和游戏 `Player.log` 供排查。分享日志前请检查并移除私人信息。
+- 支持从 0.4.0–0.4.4 升级。安装前自动备份，并保留首次安装的卸载备份。重复安装会校验当前文件。
+- 关闭游戏后运行 **Uninstall.bat** 可恢复首次安装前的模组环境。当前存档和圣所世界保留。
+- 请保留 `Backups`。分享时使用原始 Release ZIP，安装后的文件夹可能包含私人存档和日志。
+- 发生问题时，请分别保存两端的 `BepInEx/LogOutput.log` 与游戏 `Player.log`。公开日志前请移除个人信息。
 
-## 掉线与重连
+## 验证与历史版本
 
-- **队友掉线不再取消已经开打的战斗。** 其余玩家继续，当前 Boss 血量不变。还在第一场的就绪或加载阶段时掉线，仍会取消并返回大厅，重新选择即可。
-- **连战中掉线的队友可以归队。** 重新进入房间并回到圣所大厅后，等当前这场打完，下一场 Boss 开始时自动加入。归队者满状态入场。休息点不接人，会等到下一场 Boss。
-- 不支持打到一半插入当前这场。单挑雕像时掉线的队友，请在大厅等下一次挑战。
-- 每场 Boss 血量按该场实际参战人数计算。连战通关记录照常计入。有人在分出胜负前掉线的那一场按受过伤处理，整轮不计无伤。
-- 同一名队友连续两次归队加载失败后，本轮不再等待。连战开始后新加入房间的玩家仍需等下一轮。
-- **房主掉线仍会结束本场或本轮。** Boss、连战进度和记录都由房主保存，无法转移给队友。
+0.4.5 编译无警告和错误，621 项离线检查通过，PowerShell 5.1 安装、升级、卸载和回滚测试通过。本机已检查皮肤菜单、着色器及蓝裙显示。双方独立视角和多人实战仍需联机验收，详见 [VALIDATION.md](VALIDATION.md)。
 
-## 验证情况
+历史安装包、热修和测试候选见 [Releases](https://github.com/Drmao123/silksong-loom-coop/releases)。旧热修需要对应基础版本，候选包未经完整实机验收。每个版本的说明标明包的用途。
 
-已使用本机 Steam 游戏程序集重新编译适配插件，570 项离线检查通过。Windows PowerShell 5.1 下的模拟安装、从 0.3.9.2 升级、旧人物迁移和卸载检查通过。多人联机和掉线归队仍需实机验证。
+## 原作与许可
 
-## 原作者、许可与致谢
+- **织忆圣所** 由 [passionsugar](https://github.com/passionsugar) 和贡献者创作。本包使用 [silksong-godhome 0.28.4](https://github.com/passionsugar/silksong-godhome/releases/tag/v0.28.4)。passionsugar 在本仓库的 [PR #1](https://github.com/Drmao123/silksong-loom-coop/pull/1) 中贡献了适配和归队功能。许可见 [Godhome-NOTICE](LICENSES/Godhome-NOTICE.md) 和 [MPL 2.0](LICENSES/Godhome-MPL-2.0.txt)。
+- **XvX 联机模组** 由 [XvX](https://space.bilibili.com/595413732) 创作，见 [原发布页](https://www.nexusmods.com/hollowknightsilksong/mods/90?tab=description)。原始文件保持不变，适配通过独立插件完成。
+- **SilksongWardrobe** 由 [Zmarfan](https://github.com/Zmarfan/SilksongWardrobe) 创作。本包使用其分层贴图、着色器和换色方式，按玩家绘制对象适配。上游提交与许可说明见 [第三方声明](THIRD-PARTY-NOTICES.md) 和 [原 README](LICENSES/SilksongWardrobe-README.md)。该提交没有单独的 LICENSE 文件。
+- 本仓库的适配源码和安装脚本采用 [MIT](LICENSE)。第三方组件适用各自条件。BepInEx 等依赖的许可和素材说明见 [第三方声明](THIRD-PARTY-NOTICES.md)。
 
-- **织忆圣所 / The Loom of Recollection** 由 **passionsugar** 创作。[原仓库](https://github.com/passionsugar/silksong-godhome) · [原版教程](https://www.bilibili.com/video/BV1a7Ucz8ESx/) · [原仓库许可证](https://github.com/passionsugar/silksong-godhome/blob/main/LICENSE)。本包使用未改动的 0.28.4 官方发布文件。该版本起采用 MPL 2.0 许可，全文见 [Godhome-MPL-2.0.txt](LICENSES/Godhome-MPL-2.0.txt)，作者的许可说明与旧版 MIT 声明见 [Godhome-NOTICE.md](LICENSES/Godhome-NOTICE.md)。对应源码见 [v0.28.4](https://github.com/passionsugar/silksong-godhome/tree/v0.28.4)。
-- **Silksong Steam multiplayer mod / XvX 联机模组** 由 **XvX** 创作。[原发布页](https://www.nexusmods.com/hollowknightsilksong/mods/90?tab=description) · [作者主页](https://space.bilibili.com/595413732)。本包使用未改动的 0.17.1 原版文件。作者要求署名并禁止出售其素材，具体以原发布页为准。
-- **BepInEx 5.4.23.3** 及其依赖来自 [BepInEx](https://github.com/BepInEx/BepInEx)。加载器和其他组件各有自己的许可证，见 [第三方声明](THIRD-PARTY-NOTICES.md)。
-- 本仓库的适配源码和安装脚本使用 [MIT 许可证](LICENSE)。第三方文件仍适用各自的许可和发布条件。适配插件通过运行时 Harmony 补丁与原模组协作，不修改其磁盘上的原版 DLL。原作者未对本适配版提供官方支持。
-
-本项目为非官方同人模组，与 Team Cherry 无关。本仓库不另外提取或分发游戏本体与原声音乐。XvX 原版附带的皮肤资源遵循其原发布页的条件。可选的前作内容由原模组在用户本机读取。
+本项目为非官方同人模组，与 Team Cherry 无关。游戏本体和原声音乐不包含在本仓库中。
 
 ## 开发与构建
 
-需要 Windows、.NET 10 SDK 和上述版本的 Steam 游戏。先运行 `Expand-Payload.ps1` 解出依赖，再从仓库根目录运行以下命令。将游戏路径换成自己的实际目录。
+需要 Windows、.NET 10 SDK 和合法安装的对应 Steam 游戏。将下方路径替换为本机目录。
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Expand-Payload.ps1
@@ -69,4 +67,4 @@ dotnet build .\src\Plugin\Plugin.csproj -c Release
 dotnet run --project .\tests\Tests.csproj -c Release
 ```
 
-本地引用保存在已忽略的 `.refs`，不会进入仓库。构建结果位于各项目的 `bin/Release`。游戏程序集仅从本机合法安装中读取，请勿提交。分卷清单 `distribution/parts.json` 和 `payload-sha256.json` 用于安装前校验。
+`.refs` 只在本机生成并被 Git 忽略。请勿提交游戏程序集、存档或日志。分卷和解包文件分别由 `distribution/parts.json` 与 `payload-sha256.json` 校验。

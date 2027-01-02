@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using LoomCoop.Core;
 using Newtonsoft.Json.Linq;
@@ -40,6 +40,7 @@ public sealed partial class Bridge
     private void OnGUI()
     {
         if (!runtimeAllowed) return;
+        DrawBossRequests();
         object? menu = Prop("SilksongMultiplayer.MultiplayerMenu", "Instance");
         bool open = menu != null && (bool)(Value(menu, "isOpen") ?? false);
         if (!open && !Active) return;

@@ -21,3 +21,10 @@
 - [Newtonsoft.Json](https://github.com/JamesNK/Newtonsoft.Json)，MIT。
 
 各项目的许可条款适用于对应的文件。若发现署名或许可遗漏，请通过本仓库的 Issues 告知。
+
+## SilksongWardrobe cooperative adaptation
+Source: https://github.com/Zmarfan/SilksongWardrobe
+Author: Zmarfan. Source commit: 9878da6abffbbbae13fdabb76c66fe1c81d4f89b (2025-10-27).
+Included upstream components: assets/MaterialTextures/Knight (dress/base layers), assets/shaders, Extensions/ColorExtensions.cs.
+Original README is preserved in LICENSES/SilksongWardrobe-README.md. Upstream did not supply a separate LICENSE file at this commit; no alternative license is asserted for upstream assets/code. Game imagery remains attributable to its original rights holders.
+Cooperative changes: a dedicated texture service instead of global material replacement; per-player renderer property overrides; three purely local default-dress modes; custom skins retain the existing XvX skin loader. The standalone upstream plugin is not installed in addition to this adapter.

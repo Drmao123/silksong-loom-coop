@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -41,12 +41,12 @@ public sealed partial class Bridge
         attempt = ""; arenaScene = ""; roster = Array.Empty<ulong>(); lastReturned = "";
         loadedSent = wonAnnounced = returnStarted = goReceived = false;
         finishAt = 0; sentSequences.Clear(); replay.Clear(); pendingCombat.Clear();
-        hitVisualSequence = 0; hitVisuals.Clear(); damageSender = 0;
+        statsHitSequence = 0; hitVisualSequence = 0; hitVisuals.Clear(); damageSender = 0;
         roundSessions.Clear(); nextHello = 0;
         ClearLostLace();
         ClearReconnect();
         scaledHealth.Clear(); phaseHealthScales.Clear();
-        lobbyRecoveryPending = false;
+
         arenaScenes.Clear();
         ClearHitReconciliation();
         ClearDancerDecisions();
@@ -85,6 +85,7 @@ public sealed partial class Bridge
     private void Handle(JObject p, ulong sender)
     {
         string kind = p.Value<string>("kind") ?? "";
+        if (HandleBossRequest(p,sender)) return;
         if (kind == "hello")
         {
             string token = p.Value<string>("session") ?? "";
@@ -182,7 +183,7 @@ public sealed partial class Bridge
     private void Prepare(object boss, int tier, string? statue)
     {
         if (coopRun != null) { status = "请先完成或取消当前连战"; return; }
-        if (!Authority) { status = "请由房主选择 Boss"; return; }
+        if (!Authority) { GuestSelectBoss(boss,tier,statue); return; }
         if (mode != Phase.Lobby || State != "Lobby") return;
         ulong[] players = localHarness ? Enumerable.Range(0, simulationPlayers.Value).Select(i => Me + (ulong)i).ToArray() : Members;
         if (!PartyHealth.ValidRoster(players, Me) || (!localHarness && players.Any(p => p != Me && (!peers.TryGetValue(p, out var peer)
@@ -260,7 +261,7 @@ public sealed partial class Bridge
         if (!Self.Active || Self.applying) return true;
         if (!Self.Authority || Self.mode != Phase.Fighting || Self.wonAnnounced) return false;
         if (!Self.localHarness && !(Self.EffigyRound ? Self.EffigyEndEvidence()
-            : Self.NativeSceneRound ? Self.SpecialNativeEndEvidence() : Self.AllBossesDead() || Self.DancerEndEvidence() || Self.nativeExtraction))
+            : Self.NativeSceneRound ? Self.SpecialNativeEndEvidence() : Self.AllBossesDead() || Self.DancerEndEvidence() || Self.CloverTerminalEvidence() || Self.nativeExtraction))
         { Self.status = "等待 Boss 死亡状态确认"; return false; }
         return true;
     }

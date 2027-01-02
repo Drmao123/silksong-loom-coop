@@ -27,6 +27,7 @@ public sealed partial class Bridge
     private readonly Dictionary<string, GeometryNode> geometryNodes = new(StringComparer.Ordinal);
     private readonly HashSet<GameObject> geometryScope = new();
     private readonly Dictionary<Rigidbody2D, float> geometryGravity = new();
+    private readonly Dictionary<Rigidbody2D, bool> judgeChainSimulation = new();
     private readonly Dictionary<Animator, bool> geometryAnimators = new();
     private readonly ArenaPoseWindow geometryWindow = new();
     private Transform? geometryRoot;
@@ -48,7 +49,7 @@ public sealed partial class Bridge
     {
         if (fsm.GameObject == null || !IsArenaObject(fsm.GameObject)) return false;
         if (BellGeometry && fsm.GameObject.name == "Centipede Control" && fsm.Name == "Control") return true;
-        if (GeometryObject(fsm.GameObject) && (GeometryBoss == "tormented_trobbio" && fsm.Name == "BG Control"
+        if (GeometryObject(fsm.GameObject) && ((GeometryBoss == "tormented_trobbio" || GeometryBoss == "great_conchflies") && fsm.Name == "BG Control"
             || GeometryBoss == "pinstress" && fsm.Name == "Effect Control")) return true;
         // Local player collision/recoil/grab FSMs still run. Only the scene's
         // autonomous movement/geometry controllers are held.
@@ -67,8 +68,9 @@ public sealed partial class Bridge
         if (sceneName.Length == 0 || !scene.IsValid() || !scene.isLoaded) return false;
         string[] container = BossCompatibility.Container(GeometryBoss).Split('/');
         var roots = scene.GetRootGameObjects().Where(g => g.name == container[0]).Take(2).ToArray();
-        if (roots.Length != 1) return false;
-        var bossRoot = container.Length == 1 ? roots[0].transform : roots[0].transform.Find(string.Join("/", container.Skip(1)));
+        var bossRoot = GeometryBoss == "last_judge"
+            ? BossComponents().FirstOrDefault(c => c.gameObject.name == "Last Judge")?.transform
+            : roots.Length != 1 ? null : container.Length == 1 ? roots[0].transform : roots[0].transform.Find(string.Join("/", container.Skip(1)));
         if (bossRoot == null) return false;
         var selected = new HashSet<Transform>();
         geometryScope.Clear();
@@ -151,7 +153,11 @@ public sealed partial class Bridge
         {
             if (!geometryReceived && geometryAwaitUntil == 0) geometryAwaitUntil = Time.unscaledTime + 8;
             if ((geometryReceived && Time.unscaledTime - geometryReceivedAt > 3) || (!geometryReceived && Time.unscaledTime > geometryAwaitUntil))
-            { Send(new JObject { ["kind"] = "abort-request" }); BeginReturn("场地几何同步超时，本场取消且不记通关"); }
+            {
+                if (GeometryBoss == "last_judge")
+                { if(!geometryWarning){geometryWarning=true;Logger.LogWarning("JUDGE chain presentation sync unavailable; combat remains active");} return; }
+                Send(new JObject { ["kind"] = "abort-request", ["reason"] = "geometry-timeout", ["boss"] = GeometryBoss }); BeginReturn("场地几何同步超时，本场取消且不记通关");
+            }
             return;
         }
         if (localHarness || roster.Length < 2) return;
@@ -198,6 +204,7 @@ public sealed partial class Bridge
                 var body = node.Transform.GetComponent<Rigidbody2D>();
                 if (body == null || geometryGravity.ContainsKey(body)) continue;
                 geometryGravity.Add(body, body.gravityScale); body.gravityScale = 0;
+                if (GeometryBoss == "last_judge") { judgeChainSimulation.Add(body,body.simulated); body.simulated=false; }
             }
         }
         ApplyArenaGeometry(first ? 1 : 0);
@@ -264,6 +271,8 @@ public sealed partial class Bridge
     }
     private void ClearArenaGeometry()
     {
+        foreach(var pair in judgeChainSimulation) if(pair.Key!=null)pair.Key.simulated=pair.Value;
+        judgeChainSimulation.Clear();
         foreach (var pair in geometryGravity) if (pair.Key != null) pair.Key.gravityScale = pair.Value;
         foreach (var pair in geometryAnimators) if (pair.Key != null) pair.Key.enabled = pair.Value;
         geometryAnimators.Clear();

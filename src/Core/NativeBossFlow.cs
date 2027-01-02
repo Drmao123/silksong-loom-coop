@@ -2,6 +2,7 @@ namespace LoomCoop.Core;
 
 public static class NativeBossFlow
 {
+    public static bool CloverTerminal(string masterState, int killed) => masterState == "End" && killed >= 2;
     public static bool DancerTerminal(string boss, string masterState, int killed, string sequenceState) =>
         boss == "cogwork_dancers" && masterState == "End" && killed >= 2 && sequenceState == "Wait";
     // The fourth extraction replaces the body with a husk while HP is still
